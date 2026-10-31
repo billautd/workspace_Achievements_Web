@@ -467,7 +467,7 @@ public class SteamRequestService extends AbstractSingleIdRequestService {
 		} else if (p < 1 && p > 0) {
 			points = 100;
 		} else {
-			Log.error("No achievements found for " + game.getTitle() + " (" + game.getId() + ")");
+			Log.error("No unlock percentage found for " + game.getTitle() + " (" + game.getId() + ")");
 			ach.setPoints(0);
 			ach.setRealPoints(0);
 			return ach;

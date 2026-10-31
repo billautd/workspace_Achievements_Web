@@ -56,7 +56,7 @@ public abstract class AbstractRequestService {
 
 	protected HttpResponse<String> requestHttpURI(final URI uri) {
 		try {
-			Log.debug("Creating request for URI : " + uri.toString());
+			Log.info("Creating request for URI : " + uri.toString());
 
 			final HttpClient client = HttpClient.newBuilder().build();
 			final HttpRequest request = HttpRequest.newBuilder(uri).build();

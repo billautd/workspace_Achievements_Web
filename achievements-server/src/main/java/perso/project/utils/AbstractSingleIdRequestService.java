@@ -68,11 +68,37 @@ public abstract class AbstractSingleIdRequestService extends AbstractRequestServ
 		}
 	}
 
+	protected void removeFromLocalDatabase(final int gameId) {
+		Log.info("Remove " + getSource() + " game " + gameId);
+
+		final Map<Integer, LocalGameData> localData = new TreeMap<Integer, LocalGameData>(getLocalData());
+		final LocalGameData localGameData = localData.get(gameId);
+		if (localGameData == null) {
+			Log.error(getSource() + " game " + gameId + " not found");
+			return;
+		}
+		localData.remove(gameId);
+
+		try {
+			mapper.writer(new DefaultPrettyPrinter()).writeValue(getLocalDataPath().toFile(), localData);
+		} catch (IOException e) {
+			Log.error("Cannot write to " + getLocalDataPath());
+		}
+	}
+
 	public void setGameAsBeaten(final int gameId) {
 		addToLocalDatabase(gameId, CompletionStatusEnum.BEATEN);
 	}
 
 	public void setGameAsMastered(final int gameId) {
 		addToLocalDatabase(gameId, CompletionStatusEnum.MASTERED);
+	}
+
+	public void removeGameFromBeaten(final int gameId) {
+		removeFromLocalDatabase(gameId);
+	}
+
+	public void removeGameFromMastered(final int gameId) {
+		removeFromLocalDatabase(gameId);
 	}
 }

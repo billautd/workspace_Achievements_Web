@@ -83,6 +83,18 @@ public class PS3Resources extends AbstractStandaloneResources {
 		ps3RequestService.setGameAsMastered(gameId);
 	}
 
+	@GET
+	@Path("/remove_from_beaten/{game_id}")
+	public void removeGameFromBeaten(@PathParam("game_id") final int gameId) {
+		ps3RequestService.removeGameFromBeaten(gameId);
+	}
+
+	@GET
+	@Path("/remove_from_mastered/{game_id}")
+	public void removeGameFromMastered(@PathParam("game_id") final int gameId) {
+		ps3RequestService.removeGameFromMastered(gameId);
+	}
+
 	@Override
 	protected ConsoleSourceEnum getSource() {
 		return ConsoleSourceEnum.PS3;

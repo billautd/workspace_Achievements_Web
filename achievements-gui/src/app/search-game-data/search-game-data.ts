@@ -10,6 +10,7 @@ import { Model } from '../../model/model';
 import { UtilsService } from '../../services/utils-service';
 import { MatDialogRef } from '@angular/material/dialog';
 import { go } from 'fuzzysort';
+import { debounce, debounceTime, Subject } from 'rxjs';
 
 @Component({
   selector: 'app-search-game-data',
@@ -21,6 +22,7 @@ import { go } from 'fuzzysort';
 })
 export class SearchGameData {
   filterText: string = "";
+  filterTextChanged: Subject<string> = new Subject<string>;
   filteredGamesList: GameData[] = [];
 
   model: Model;
@@ -31,6 +33,12 @@ export class SearchGameData {
   ) {
     this.model = model;
     this.dialogRef = dialogRef;
+    this.filterTextChanged.pipe(debounceTime(1000)).subscribe(val => this.applyFilter())
+  }
+
+  onKeyUp(event: Event) {
+    this.filterText = (event.target as HTMLInputElement).value;
+    this.filterTextChanged.next(this.filterText);
   }
 
   applyFilter(): void {

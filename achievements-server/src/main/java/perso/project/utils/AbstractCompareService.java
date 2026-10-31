@@ -70,7 +70,7 @@ public abstract class AbstractCompareService {
 			final GameData databaseGameFound = databaseGameFoundOpt.get();
 			// Check if completion status are coherent between Playnite and database
 			if (!databaseGameFound.getCompletionStatus().equals(playniteGame.getCompletionStatus())) {
-				final boolean isPlaying = playniteGame.getCompletionStatus().equals(CompletionStatusEnum.PLAYING);
+				final boolean isPlaying = CompletionStatusEnum.PLAYING.equals(playniteGame.getCompletionStatus());
 				final boolean isNoAchievementsButInterested = CompletionStatusEnum.NO_ACHIEVEMENTS
 						.equals(databaseGameFound.getCompletionStatus())
 						&& !CompletionStatusEnum.NO_ACHIEVEMENTS.equals(playniteGame.getCompletionStatus());
