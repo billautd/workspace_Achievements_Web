@@ -5,3 +5,5 @@ bin
 .project
 .settings
 /.env
+/steam_refresh_token.txt
+/steam_access_token.txt

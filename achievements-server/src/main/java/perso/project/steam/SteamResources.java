@@ -35,6 +35,12 @@ public class SteamResources extends AbstractResources {
 	private java.nio.file.Path steamDatabasePath;
 
 	@GET
+	@Path("/access_token")
+	public void getAccessToken() {
+		steamRequestService.getNewAccessToken();
+	}
+
+	@GET
 	@Path("/console_data")
 	@Produces(MediaType.TEXT_PLAIN)
 	public String getConsoleIds() throws JsonProcessingException {

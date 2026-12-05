@@ -1,11 +1,15 @@
 package perso.project.steam;
 
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.http.HttpResponse;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.ExecutionException;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
@@ -14,6 +18,16 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
+import in.dragonbra.javasteam.protobufs.steamclient.SteammessagesAuthSteamclient.EAuthTokenPlatformType;
+import in.dragonbra.javasteam.steam.authentication.AuthPollResult;
+import in.dragonbra.javasteam.steam.authentication.AuthSessionDetails;
+import in.dragonbra.javasteam.steam.authentication.AuthenticationException;
+import in.dragonbra.javasteam.steam.authentication.CredentialsAuthSession;
+import in.dragonbra.javasteam.steam.authentication.UserConsoleAuthenticator;
+import in.dragonbra.javasteam.steam.steamclient.SteamClient;
+import in.dragonbra.javasteam.steam.steamclient.callbackmgr.CallbackManager;
+import in.dragonbra.javasteam.steam.steamclient.callbacks.ConnectedCallback;
+import in.dragonbra.javasteam.steam.steamclient.callbacks.DisconnectedCallback;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
@@ -51,17 +65,27 @@ public class SteamRequestService extends AbstractSingleIdRequestService {
 	static final String IMAGE_URL = "http://media.steampowered.com/steamcommunity/public/images/apps/";
 	static final String IMAGE_URL_SUFFIX = ".jpg";
 
+	boolean isJavaSteamRunning = false;
+	String accessToken;
+
+	static final int LICENSES_STEP = 500;
+	static final int LICENSES_DELAY_MS = 1000;
+
 	@Inject
 	@ConfigProperty(name = "steam.id")
 	String steamId;
-
 	@Inject
-	@ConfigProperty(name = "steam_access_token")
-	String steamAccessToken;
-
+	@ConfigProperty(name = "steam.username")
+	String steamUsername;
+	@Inject
+	@ConfigProperty(name = "steam.password")
+	String steamPassword;
 	@Inject
 	@ConfigProperty(name = "steam.local.data.path")
 	private java.nio.file.Path steamLocalDataPath;
+	@Inject
+	@ConfigProperty(name = "steam.access.token.path")
+	private java.nio.file.Path steamAccessTokenPath;
 
 	/**
 	 * Creates <b>blocking</b> HTTP request
@@ -92,6 +116,65 @@ public class SteamRequestService extends AbstractSingleIdRequestService {
 		}
 	}
 
+	void getExistingAccessToken() {
+		// Read existing token
+		Log.info("Reading existing access token");
+		try (final FileInputStream fis = new FileInputStream(steamAccessTokenPath.toFile())) {
+			accessToken = new String(fis.readAllBytes());
+		} catch (final IOException e) {
+			Log.error("Cannot get existing access token", e);
+		}
+	}
+
+	void getNewAccessToken() {
+		Log.warn("Getting new Steam access token");
+
+		final SteamClient client = new SteamClient();
+		client.connect();
+
+		isJavaSteamRunning = true;
+
+		final CallbackManager callbackManager = new CallbackManager(client);
+		callbackManager.subscribe(ConnectedCallback.class, cb -> {
+			Log.info("Connected to client " + cb.getJobID() + ", logging in...");
+			final AuthSessionDetails d = new AuthSessionDetails();
+			d.username = steamUsername;
+			d.password = steamPassword;
+			d.persistentSession = true;
+			d.platformType = EAuthTokenPlatformType.k_EAuthTokenPlatformType_SteamClient;
+			// Steam Guard prompt
+			d.authenticator = new UserConsoleAuthenticator();
+
+			CredentialsAuthSession session;
+			try {
+				session = client.getAuthentication().beginAuthSessionViaCredentials(d).toCompletableFuture().get();
+				AuthPollResult result = session.pollingWaitForResult().toCompletableFuture().get();
+				accessToken = result.getAccessToken();
+			} catch (InterruptedException | ExecutionException | AuthenticationException e) {
+				Log.error("Cannot get client credentials", e);
+				return;
+			}
+
+			try (final FileOutputStream fos = new FileOutputStream(steamAccessTokenPath.toFile())) {
+				fos.write(accessToken.getBytes());
+				Log.info("Access token updated successfully");
+			} catch (final IOException e) {
+				Log.error("Cannot write token to file", e);
+			}
+		});
+		callbackManager.subscribe(DisconnectedCallback.class, cb -> {
+			Log.info("Disconnected from client " + cb.getJobID());
+			isJavaSteamRunning = false;
+		});
+		Thread t = new Thread(() -> {
+			while (isJavaSteamRunning) {
+				callbackManager.runWaitCallbacks(1000L);
+			}
+		}, "steam-callbacks");
+		t.setDaemon(true);
+		t.start();
+	}
+
 	@Override
 	public List<ConsoleData> getConsoleIds() {
 		ConsoleData steamConsoleData;
@@ -115,8 +198,9 @@ public class SteamRequestService extends AbstractSingleIdRequestService {
 
 		try {
 			// ClientAppList has all games, even free ones but less details
+			getExistingAccessToken();
 			final String clientResBody = parseResponse(requestData(CLIENT_SERVICE, CLIENT_APP_LIST_METHOD, V001,
-					"access_token=" + steamAccessToken, "fields=games"));
+					"access_token=" + accessToken, "fields=games"));
 			final JsonNode node = mapper.readTree(clientResBody);
 			final JsonNode gameDataNode = node.get("response").get("apps");
 			gameDataNode.forEach(n -> {
@@ -146,7 +230,6 @@ public class SteamRequestService extends AbstractSingleIdRequestService {
 						IMAGE_URL + Integer.toString(data.getId()) + "/" + data.getImageURL() + "/" + IMAGE_URL_SUFFIX);
 				model.getConsoleDataMap().get(Model.STEAM_CONSOLE_ID).getGameDataMap().put(data.getId(), data);
 			});
-			Log.info("Found " + gameData.size() + " games for Steam");
 		} catch (JsonProcessingException e) {
 			Log.error("Error reading response body as GameData", e);
 			return null;

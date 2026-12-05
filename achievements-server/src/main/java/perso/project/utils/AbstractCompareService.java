@@ -58,8 +58,8 @@ public abstract class AbstractCompareService {
 			}
 
 			final Optional<GameData> databaseGameFoundOpt = gameData.stream()
-					.filter(databaseGame -> databaseGame.getTitle().equals(playniteGame.getName())
-							&& (databaseGame.getConsoleName().equals(playniteGame.getPlatform())
+					.filter(databaseGame -> playniteGame.getName().equals(databaseGame.getTitle())
+							&& (playniteGame.getPlatform().equals(databaseGame.getConsoleName())
 									|| databaseGame.getConsoleId() == getId()))
 					.findFirst();
 			// Check if game in Playnite is in database
@@ -96,7 +96,8 @@ public abstract class AbstractCompareService {
 					.findFirst();
 			// Check if game in database is in playnite
 			if (playniteGameFoundOpt.isEmpty()) {
-				compareData.add(getNotInLocalCompareData(databaseGame, ConsoleSourceEnum.RETRO_ACHIEVEMENTS));
+				compareData.add(getNotInLocalCompareData(databaseGame,
+						model.getConsoleDataMap().get(databaseGame.getConsoleId()).getSource()));
 				return;
 			}
 		});

@@ -24,6 +24,7 @@ import perso.project.model.enums.ConsoleSourceEnum;
 public abstract class AbstractRequestService {
 	protected ObjectMapper mapper;
 	protected XmlMapper xmlMapper;
+	private static final HttpClient CLIENT = HttpClient.newBuilder().build();
 
 	@Inject
 	protected MainModel model;
@@ -55,12 +56,10 @@ public abstract class AbstractRequestService {
 	protected abstract List<ConsoleData> getConsoleIds();
 
 	protected HttpResponse<String> requestHttpURI(final URI uri) {
+		Log.info("Creating request for URI : " + uri.toString());
+		final HttpRequest request = HttpRequest.newBuilder(uri).build();
 		try {
-			Log.info("Creating request for URI : " + uri.toString());
-
-			final HttpClient client = HttpClient.newBuilder().build();
-			final HttpRequest request = HttpRequest.newBuilder(uri).build();
-			return client.send(request, BodyHandlers.ofString());
+			return CLIENT.send(request, BodyHandlers.ofString());
 		} catch (IOException | InterruptedException e) {
 			Log.error("Error creating requesting uri " + uri.toString(), e);
 			return null;
