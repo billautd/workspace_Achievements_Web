@@ -17,4 +17,5 @@ export type AchievementData = {
     Points: number;
     TrueRatio: number;
     DisplayOrder: number;
+    hidden: boolean;
 }

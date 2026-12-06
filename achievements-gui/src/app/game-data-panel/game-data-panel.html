@@ -112,6 +112,9 @@
                 @if(isWinCondition(ach)){
                 <img src="win_condition.svg" class="win-condition-icon" />
                 }
+                @if(isHidden(ach)){
+                <img src="hidden.svg" class="hidden-icon" />
+                }
             </button>
             }
             }
@@ -130,6 +133,9 @@
                 }
                 @if(isWinCondition(ach)){
                 <img src="win_condition.svg" class="win-condition-icon" />
+                }
+                @if(isHidden(ach)){
+                <img src="hidden.svg" class="hidden-icon" />
                 }
             </button>
             }
@@ -158,6 +164,12 @@
                     <div class="game-achievement-type">
                         <img src="win_condition.svg" class="win-condition-icon-big" />
                         <div class="game-achievement-type-text">Win condition</div>
+                    </div>
+                    }
+                    @if(isHidden(selectedAchievement)){
+                    <div class="game-achievement-type">
+                        <img src="hidden.svg" class="hidden-icon-big" />
+                        <div class="game-achievement-type-text">Hidden</div>
                     </div>
                     }
                 </div>

@@ -8,7 +8,7 @@ import perso.project.model.enums.AchievementTypeEnum;
 
 @JsonIgnoreProperties({
 		// Steam
-		"unlocktime", "defaultvalue", "hidden",
+		"unlocktime", "defaultvalue",
 		// Retro Achievements
 		"NumAwarded", "Author", "AuthorULID", "DateModified", "DateCreated", "MemAddr", "DateEarned" })
 public class AchievementData {
@@ -57,6 +57,9 @@ public class AchievementData {
 	@JsonProperty("Type")
 	@JsonAlias("type")
 	private AchievementTypeEnum type = null;
+
+	@JsonProperty("hidden")
+	private boolean hidden = false;
 
 	@JsonProperty("DateEarnedHardcore")
 	private String dateEarned = "";
@@ -179,5 +182,13 @@ public class AchievementData {
 
 	public void setDateEarned(String dateEarned) {
 		this.dateEarned = dateEarned;
+	}
+
+	public boolean isHidden() {
+		return hidden;
+	}
+
+	public void setHidden(boolean hidden) {
+		this.hidden = hidden;
 	}
 }

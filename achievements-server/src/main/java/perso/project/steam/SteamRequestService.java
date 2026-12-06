@@ -367,6 +367,7 @@ public class SteamRequestService extends AbstractSingleIdRequestService {
 					achievement.setDescription(ach.getDescription());
 					achievement.setIconLockedURL(ach.getIconLockedURL());
 					achievement.setIconUnlockedURL(ach.getIconUnlockedURL());
+					achievement.setHidden(ach.isHidden());
 					if (existingAchievement.isEmpty()) {
 						gameData.getAchievementData().add(achievement);
 					}

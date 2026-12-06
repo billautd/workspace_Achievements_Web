@@ -247,6 +247,9 @@ export class GameDataPanel {
   isWinCondition(ach: AchievementData): boolean {
     return ach.Type === AchievementType.WIN_CONDITION;
   }
+  isHidden(ach: AchievementData): boolean {
+    return ach.hidden;
+  }
 
   changeSortDirection(): void {
     this.isSortAscending = !this.isSortAscending;

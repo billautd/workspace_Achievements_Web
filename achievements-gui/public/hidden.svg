@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools -->
+
+<svg
+   width="20"
+   height="20"
+   viewBox="0 0 0.9 0.9"
+   aria-hidden="true"
+   role="img"
+   class="iconify iconify--twemoji"
+   preserveAspectRatio="xMidYMid"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="hidden.svg"
+   inkscape:version="1.4.2 (f4327f4, 2025-05-13)"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1"
+     inkscape:zoom="11.75"
+     inkscape:cx="6.4255319"
+     inkscape:cy="22.255319"
+     inkscape:window-width="2560"
+     inkscape:window-height="1377"
+     inkscape:window-x="3832"
+     inkscape:window-y="-8"
+     inkscape:window-maximized="1"
+     inkscape:current-layer="svg1" />
+  <path
+     fill="#ccd6dd"
+     d="m 0.41155019,0.60565351 a 0.06200608,0.06200608 0 0 1 -0.0620061,-0.0620061 v -0.0826748 a 0.06200608,0.06200608 0 0 1 0.0620063,-0.0620063 c 0.0124636,-1.2403e-4 0.12401215,-0.0206686 0.12401215,-0.10334346 0,-0.0413371 -0.0413371,-0.0826748 -0.10334346,-0.0826748 -0.0504523,0 -0.0826748,0.0413371 -0.0826748,0.0620063 a 0.06200621,0.06200621 0 1 1 -0.12401242,0 c 0,-0.1008219 0.0946626,-0.18601823 0.20668692,-0.18601823 0.16534954,0 0.22735562,0.12364014 0.22735562,0.22735562 0,0.0856717 -0.0470629,0.15115017 -0.13254834,0.18436473 -0.0186014,0.007255 -0.0369972,0.0121328 -0.05347,0.0154396 v 0.0275512 a 0.06200608,0.06200608 0 0 1 -0.0620059,0.0620062 z"
+     id="path1"
+     style="stroke-width:0.0206687;fill:#ffffff;fill-opacity:1" />
+  <circle
+     fill="#ccd6dd"
+     cx="0.41154999"
+     cy="0.70899701"
+     id="circle1"
+     r="0.062006082"
+     style="stroke-width:0.0206687;fill:#ffffff;fill-opacity:1" />
+</svg>

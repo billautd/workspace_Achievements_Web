@@ -142,6 +142,7 @@
 
 .missable-icon,
 .win-condition-icon,
+.hidden-icon,
 .progression-icon {
     position: absolute;
     z-index: 999;
@@ -170,6 +171,7 @@
 
 .missable-icon-big,
 .progression-icon-big,
+.hidden-icon-big,
 .win-condition-icon-big {
     height: 80px;
     width: 80px;
