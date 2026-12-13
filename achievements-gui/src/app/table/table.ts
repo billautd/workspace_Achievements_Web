@@ -84,11 +84,12 @@ export class Table {
     this.sourcesToRequest = this.formBuilder.group({
       ra: true,
       steam: true,
-      ps3: true,
-      psvita: true,
-      xbox360: true,
+      ps3: false,
+      psvita: false,
+      xbox360: false,
       ps4: false
     });
+    this.updateSources();
 
     //No data is passed through this behavior subject, it's only a trigger to refresh table data
     this.model.getUpdateBehaviorSubject().subscribe(() => {

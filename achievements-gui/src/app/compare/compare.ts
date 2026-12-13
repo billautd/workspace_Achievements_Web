@@ -5,6 +5,7 @@ import { Model } from '../../model/model';
 import { GameDataService } from '../../services/game-data-service';
 import { UtilsService } from '../../services/utils-service';
 import { CompletionStatusType } from '../../model/gameData';
+import { PlayniteService } from '../../services/playnite-service';
 
 @Component({
   selector: 'app-compare',
@@ -19,13 +20,16 @@ export class Compare {
 
   model: Model;
   gameDataService: GameDataService;
+  playniteService: PlayniteService;
   isRequestRunning: boolean = false;
 
   constructor(model: Model,
-    gameDataService: GameDataService
+    gameDataService: GameDataService,
+    playniteService: PlayniteService
   ) {
     this.model = model;
     this.gameDataService = gameDataService;
+    this.playniteService = playniteService;
   }
 
   ngOnInit() {
@@ -63,6 +67,15 @@ export class Compare {
     } catch (err) {
       console.error('Failed to copy text: ', err);
     }
+  }
+
+  importAllGames(): void {
+    let compareData: CompareData[] = [];
+    this.model.getCompareData().forEach((v, k) => {
+      let notInLocalCompareData: CompareData[] = v.filter(data => data.status == CompareDataStatusEnum.NOT_IN_LOCAL);
+      notInLocalCompareData.forEach(d => compareData.push(d));
+    });
+    this.playniteService.importGames(compareData);
   }
 
   compare(): void {

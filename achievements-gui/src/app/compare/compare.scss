@@ -27,7 +27,9 @@
 }
 
 .compare-title {
-    padding: 1vh;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
     border-bottom: 1px solid var(--purple4);
     font-weight: 500;
 }

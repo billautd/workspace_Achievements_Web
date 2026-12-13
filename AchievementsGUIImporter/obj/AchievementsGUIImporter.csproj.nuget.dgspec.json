@@ -1,0 +1,69 @@
+{
+  "format": 1,
+  "restore": {
+    "C:\\Users\\dbill\\Documents\\WORKSPACES\\workspace_Achievements\\AchievementsGUIImporter\\AchievementsGUIImporter.csproj": {}
+  },
+  "projects": {
+    "C:\\Users\\dbill\\Documents\\WORKSPACES\\workspace_Achievements\\AchievementsGUIImporter\\AchievementsGUIImporter.csproj": {
+      "version": "1.0.0",
+      "restore": {
+        "projectUniqueName": "C:\\Users\\dbill\\Documents\\WORKSPACES\\workspace_Achievements\\AchievementsGUIImporter\\AchievementsGUIImporter.csproj",
+        "projectName": "AchievementsGUIImporter",
+        "projectPath": "C:\\Users\\dbill\\Documents\\WORKSPACES\\workspace_Achievements\\AchievementsGUIImporter\\AchievementsGUIImporter.csproj",
+        "packagesPath": "C:\\Users\\dbill\\.nuget\\packages\\",
+        "outputPath": "C:\\Users\\dbill\\Documents\\WORKSPACES\\workspace_Achievements\\AchievementsGUIImporter\\obj\\",
+        "projectStyle": "PackageReference",
+        "configFilePaths": [
+          "C:\\Users\\dbill\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        ],
+        "originalTargetFrameworks": [
+          "net462"
+        ],
+        "sources": {
+          "https://api.nuget.org/v3/index.json": {}
+        },
+        "frameworks": {
+          "net462": {
+            "framework": "net462",
+            "targetAlias": "net462",
+            "projectReferences": {}
+          }
+        },
+        "warningProperties": {
+          "warnAsError": [
+            "NU1605"
+          ]
+        },
+        "restoreAuditProperties": {
+          "enableAudit": "true",
+          "auditLevel": "low",
+          "auditMode": "direct"
+        },
+        "SdkAnalysisLevel": "11.0.100"
+      },
+      "frameworks": {
+        "net462": {
+          "framework": "net462",
+          "targetAlias": "net462",
+          "dependencies": {
+            "Microsoft.NETFramework.ReferenceAssemblies": {
+              "suppressParent": "All",
+              "target": "Package",
+              "version": "[1.0.3, )",
+              "autoReferenced": true
+            },
+            "Newtonsoft.Json": {
+              "target": "Package",
+              "version": "[13.0.4, )"
+            },
+            "PlayniteSDK": {
+              "target": "Package",
+              "version": "[6.19.0, )"
+            }
+          },
+          "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\11.0.101\\RuntimeIdentifierGraph.json"
+        }
+      }
+    }
+  }
+}

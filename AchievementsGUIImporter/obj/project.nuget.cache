@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "dgSpecHash": "sDjLS8fJQKw=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\dbill\\Documents\\WORKSPACES\\workspace_Achievements\\AchievementsGUIImporter\\AchievementsGUIImporter.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\dbill\\.nuget\\packages\\microsoft.netframework.referenceassemblies\\1.0.3\\microsoft.netframework.referenceassemblies.1.0.3.nupkg.sha512",
+    "C:\\Users\\dbill\\.nuget\\packages\\microsoft.netframework.referenceassemblies.net462\\1.0.3\\microsoft.netframework.referenceassemblies.net462.1.0.3.nupkg.sha512",
+    "C:\\Users\\dbill\\.nuget\\packages\\newtonsoft.json\\13.0.4\\newtonsoft.json.13.0.4.nupkg.sha512",
+    "C:\\Users\\dbill\\.nuget\\packages\\playnitesdk\\6.19.0\\playnitesdk.6.19.0.nupkg.sha512"
+  ],
+  "logs": []
+}

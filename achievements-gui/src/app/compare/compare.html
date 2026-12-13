@@ -5,7 +5,11 @@
         </button>
         <div class="compare-top">
             <div class="compare-box compare-not-in-local-box">
-                <div class="compare-title">Not in local</div>
+                <div class="compare-title" style="padding: 0.45vh 0 0.45vh 1vh ">
+                    <div style="width:88%">Not in local</div>
+                    <button class="request-data-button" style="height:30px; width:100px"
+                        (click)="importAllGames()">Import</button>
+                </div>
                 <div class="compare-not-in-local">
                     @for(comp of notInLocal; track comp){
                     <div class="data-line">
@@ -25,7 +29,7 @@
                 </div>
             </div>
             <div class="compare-box compare-not-in-database-box">
-                <div class="compare-title">Not in database</div>
+                <div class="compare-title" style="padding:1vh">Not in database</div>
                 <div class="compare-not-in-database">
                     @for(comp of notInDatabase; track comp){
                     <div class="data-line">
@@ -47,7 +51,7 @@
         </div>
     </div>
     <div class="compare-box compare-completion-status-box">
-        <div class="compare-title">Completion status</div>
+        <div class="compare-title" style="padding:1vh">Completion status</div>
         <div class="compare-completion-status">
             @for(comp of completionStatusDifferent; track comp){
             <div class="data-line">

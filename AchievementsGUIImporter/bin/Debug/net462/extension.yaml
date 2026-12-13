@@ -1,0 +1,7 @@
+﻿Id: AchievementsGUIImporter_4b56bd13-843b-46ad-a07f-d1a1bb585a66
+Name: Generic Plugin
+Author: John Doe
+Version: 1.0
+Module: AchievementsGUIImporter.dll
+Type: GenericPlugin
+Icon: icon.png
