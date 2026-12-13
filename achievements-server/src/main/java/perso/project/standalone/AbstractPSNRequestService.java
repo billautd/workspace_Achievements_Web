@@ -1,74 +1,103 @@
 package perso.project.standalone;
 
-import java.io.File;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.http.HttpResponse;
+import java.util.ArrayList;
 import java.util.List;
 
-import org.jsoup.nodes.Document;
-import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
 
 import io.quarkus.logging.Log;
+import perso.project.model.ConsoleData;
 import perso.project.model.GameData;
+import perso.project.utils.SleepUtils;
 
 public abstract class AbstractPSNRequestService extends AbstractStandaloneRequestService {
-	static final String BULLET_CHARACTER = " • ";
+	static final String MAIN_URI = "https://api.psray.net/";
+
+	static final String TROPHIES_METHOD = "trophies";
+
+	static final int DELAY_MS = 5000;
+
+	protected abstract String getPlatformFilter();
+
+	/**
+	 * Creates <b>blocking</b> HTTP request
+	 * 
+	 * @param method
+	 * @param params
+	 * @return
+	 */
+	HttpResponse<String> requestData(final String method, final String... params) {
+		try {
+			final StringBuilder uriString = new StringBuilder();
+			uriString.append(MAIN_URI).append(method).append("/").append("?");
+			for (final String param : params) {
+				uriString.append("&").append(param);
+			}
+			final URI uri = new URI(uriString.toString());
+			return requestHttpURI(uri);
+		} catch (final URISyntaxException e) {
+			Log.error("Error creating URI", e);
+			return null;
+		}
+	}
 
 	@Override
-	protected void parseDocument(final File htmlFile, final List<GameData> gameData, final Document document) {
-		final Element gameList = document.selectFirst("table#game_list");
-		final Elements gameTrs = gameList.select("tr");
-		for (final Element gameTr : gameTrs) {
-			final GameData data = new GameData();
-			data.setConsoleId(getId());
-			data.setConsoleName(getSource().getName());
-			parseGameDataFromTR(data, gameTr);
-//			// Ignore duplicates for PSN, no way to differentiate
-//			if (gameData.stream()
-//					.anyMatch(existing -> existing.getTitle().toLowerCase().equals(data.getTitle().toLowerCase()))) {
-//				Log.warn("Game " + data.getTitle() + " (" + data.getId() + ") is duplicate for " + getSource().getName()
-//						+ ". Ignoring.");
-//				continue;
-//			}
-			model.getConsoleDataMap().get(getId()).getGameDataMap().put(data.getId(), data);
-			gameData.add(data);
-		}
+	protected void getGamesData() {
+		Log.info("Getting games data for " + getSource());
+		final List<GameData> gameData = new ArrayList<>();
+		// Pagination
+		requestGamesDataLoop(1, gameData);
+
+		Log.info("Found " + gameData.size() + " played games");
+		gameData.forEach(data -> {
+			final ConsoleData consoleData = model.getConsoleDataMap().get(data.getConsoleId());
+			if (consoleData == null) {
+				Log.error("Console data not found for " + data.getConsoleName() + " (" + data.getConsoleId() + ")");
+				return;
+			}
+
+			if (!consoleData.getGameDataMap().containsKey(data.getId())) {
+				consoleData.getGameDataMap().put(data.getId(), data);
+			}
+		});
 	}
 
-	private GameData parseGameDataFromTR(final GameData data, final Element gameTr) {
-		// Title
-		final Element gameDiv = gameTr.selectFirst("div.ellipsis");
-		final Element gameSpan = gameDiv.selectFirst("span");
-		final String fullText = gameSpan.text();
-		final String[] splitText = fullText.split(BULLET_CHARACTER);
-		if (splitText.length == 1) {
-			data.setTitle(splitText[0]);
-		} else if (splitText.length == 2) {
-			data.setTitle(splitText[0] + " (" + splitText[1] + ")");
-		} else {
-			Log.error("Cannot parse game title with full text " + fullText);
-			data.setTitle("");
+	private void requestGamesDataLoop(final int currentCount, final List<GameData> data) {
+		try {
+			final String resBody = parseResponse(requestData(TROPHIES_METHOD, "platform[]=" + getPlatformFilter(),
+					"per_page=100", "page=" + currentCount));
+			final JsonNode node = mapper.readTree(resBody);
+			final int newCount = currentCount + 1;
+			final int totalCount = node.get("meta").get("total_pages").asInt();
+			Log.info("Reading " + currentCount + " / " + totalCount);
+			final JsonNode nodeList = node.get("data");
+			nodeList.forEach(gameData -> {
+				GameData d;
+				try {
+					d = mapper.readValue(gameData.toString(), GameData.class);
+					d.setConsoleId(getId());
+					d.setConsoleName(getSource().getName());
+					final JsonNode trophies = gameData.get("defined_trophies");
+					final int totalTrophies = trophies.get("bronze").asInt() + trophies.get("silver").asInt()
+							+ trophies.get("gold").asInt() + trophies.get("platinum").asInt();
+					d.setTotalAchievements(totalTrophies);
+					data.add(d);
+				} catch (final IOException e) {
+					Log.error("Cannot read game data", e);
+				}
+			});
+			if (currentCount < totalCount) {
+				// Sleep to avoid too many requests
+				SleepUtils.sleep(DELAY_MS);
+				requestGamesDataLoop(newCount, data);
+			}
+		} catch (JsonProcessingException e) {
+			Log.error("Error reading response body as GameData", e);
 		}
-
-		// Id
-		final String gameHref = gameSpan.selectFirst("a").attr("href");
-		// Value is /trophies/1234-gametitle
-		final int id = Integer.parseInt(gameHref.split("/")[2].split("-")[0]);
-		data.setId(id);
-
-		// Trophies total
-		final Element trophyCount = gameTr.selectFirst("div.trophy-count");
-		final int trophiesTotal = Integer.parseInt(trophyCount.selectFirst("span.small-info").selectFirst("b").text());
-		data.setTotalAchievements(trophiesTotal);
-
-		// Points
-		final int points = Integer
-				.parseInt(trophyCount.selectFirst("span.small-info").select("b").last().text().replace(",", ""));
-		data.setTotalPoints(points);
-		data.setTruePoints(points);
-
-		Log.debug("Getting " + getSource().getName() + " game " + data.getTitle() + " (" + data.getId() + ") with "
-				+ data.getTotalAchievements() + " trophies");
-		return data;
 	}
-
 }

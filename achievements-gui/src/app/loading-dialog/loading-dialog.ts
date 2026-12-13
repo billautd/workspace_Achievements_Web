@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { ConsoleData, ConsoleSource } from '../../model/consoleData';
-import { Model, PS3_CONSOLE_ID, PSVITA_CONSOLE_ID, STEAM_CONSOLE_ID, XBOX360_CONSOLE_ID } from '../../model/model';
+import { Model, PS3_CONSOLE_ID, PS4_CONSOLE_ID, PSVITA_CONSOLE_ID, STEAM_CONSOLE_ID, XBOX360_CONSOLE_ID } from '../../model/model';
 import { GameDataService } from '../../services/game-data-service';
 import { RAGameDataService } from '../../services/ra-game-data-service';
 import { SteamGameDataService } from '../../services/steam-game-data-service';
@@ -19,12 +19,14 @@ export class LoadingDialog {
   progressPS3: number = 0;
   progressPSVita: number = 0;
   progressXbox360: number = 0;
+  progressPS4: number = 0;
 
   progressTextRA: string = "";
   progressTextSteam: string = "";
   progressTextPS3: string = "";
   progressTextPSVita: string = "";
   progressTextXbox360: string = "";
+  progressTextPS4: string = "";
 
   model: Model;
   gameDataService: GameDataService;
@@ -111,6 +113,17 @@ export class LoadingDialog {
     this.progressTextXbox360 = (this.progressXbox360 * data.Games.size / 100).toString() + " / " + data.Games.size.toString();
   }
 
+  updatePS4Progress(): void {
+    const data: ConsoleData | undefined = this.model.getConsoleData().get(PS4_CONSOLE_ID);
+    if (!data) {
+      this.progressPS4 = 0;
+      this.progressTextPS4 = "";
+      return;
+    }
+    this.progressPS4 = data.Games.size > 0 ? 100 : 0;
+    this.progressTextPS4 = (this.progressPS4 * data.Games.size / 100).toString() + " / " + data.Games.size.toString();
+  }
+
   hasRA(): boolean {
     return this.gameDataService.sourcesToRequest.includes(ConsoleSource.RETRO_ACHIEVEMENTS);
   }
@@ -125,5 +138,8 @@ export class LoadingDialog {
   }
   hasXbox360(): boolean {
     return this.gameDataService.sourcesToRequest.includes(ConsoleSource.XBOX_360);
+  }
+  hasPS4(): boolean {
+    return this.gameDataService.sourcesToRequest.includes(ConsoleSource.PS4);
   }
 }

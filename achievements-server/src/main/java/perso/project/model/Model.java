@@ -13,6 +13,7 @@ public class Model {
 	public static final int PS3_CONSOLE_ID = 200000;
 	public static final int PSVITA_CONSOLE_ID = 300000;
 	public static final int XBOX360_CONSOLE_ID = 400000;
+	public static final int PS4_CONSOLE_ID = 500000;
 
 	public static final String DEFAULT_GAME_IMAGE = "default_game.png";
 	public static final String DEFAULT_LOCKED_ICON = "default_locked.png";

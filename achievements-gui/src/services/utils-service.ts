@@ -180,6 +180,9 @@ export class UtilsService {
       case "PlayStation 3":
         icon += "ps3";
         break;
+      case "PlayStation 4":
+        icon += "ps4";
+        break;
       case "PlayStation Portable":
         icon += "psp";
         break;

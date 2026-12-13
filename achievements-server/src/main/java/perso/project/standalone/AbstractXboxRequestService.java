@@ -10,7 +10,7 @@ import org.jsoup.select.Elements;
 import io.quarkus.logging.Log;
 import perso.project.model.GameData;
 
-public abstract class AbstractXboxRequestService extends AbstractStandaloneRequestService {
+public abstract class AbstractXboxRequestService extends AbstractHTMLStandaloneRequestService {
 
 	@Override
 	protected void parseDocument(final File htmlFile, final List<GameData> gameData, Document document) {

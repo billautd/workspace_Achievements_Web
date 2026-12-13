@@ -136,6 +136,7 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 			final JsonNode node = mapper.readTree(resBody);
 			final int newCount = node.get("Count").asInt();
 			final int totalCount = node.get("Total").asInt();
+			Log.info("Reading " + currentCount + " / " + totalCount);
 			final String gameDataBody = node.get("Results").toString();
 			final List<GameData> gameData = mapper.readValue(gameDataBody, new TypeReference<List<GameData>>() {
 			});
@@ -143,7 +144,6 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 			if (currentCount < totalCount) {
 				// Sleep to avoid too many requests
 				SleepUtils.sleep(500);
-				Log.info("Reading " + (newCount + currentCount) + " / " + totalCount);
 				requestCompletionProgressLoop(newCount + currentCount, data);
 			}
 		} catch (JsonProcessingException e) {

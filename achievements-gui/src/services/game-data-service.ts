@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
 import { ConsoleData, ConsoleSource } from '../model/consoleData';
-import { CompletionStatusType, GameData } from '../model/gameData';
+import { GameData } from '../model/gameData';
 import { Model } from '../model/model';
 import { PS3GameDataService } from './ps3-game-data-service';
 import { PSVitaGameDataService } from './psvita-game-data-service';
@@ -10,6 +10,7 @@ import { RAGameDataService } from './ra-game-data-service';
 import { SteamGameDataService } from './steam-game-data-service';
 import { Xbox360GameDataService } from './xbox360-game-data-service';
 import { AbstractSpecificGameDataService } from './abstract-game-data-service';
+import { PS4GameDataService } from './ps4-game-data-service';
 
 @Injectable({
   providedIn: 'root',
@@ -21,6 +22,7 @@ export class GameDataService {
   ps3DataService: PS3GameDataService;
   psVitaDataService: PSVitaGameDataService;
   xbox360DataService: Xbox360GameDataService;
+  ps4DataService: PS4GameDataService;
 
   sourcesToRequest: ConsoleSource[] = [
     ConsoleSource.PS3,
@@ -28,19 +30,22 @@ export class GameDataService {
     ConsoleSource.XBOX_360,
     ConsoleSource.RETRO_ACHIEVEMENTS,
     ConsoleSource.STEAM
+    //,ConsoleSource.PS4
   ];
 
   constructor(raDataService: RAGameDataService,
     steamDataService: SteamGameDataService,
     ps3DataService: PS3GameDataService,
     psVitaDataService: PSVitaGameDataService,
-    xbox360DataService: Xbox360GameDataService
+    xbox360DataService: Xbox360GameDataService,
+    ps4DataService: PS4GameDataService
   ) {
     this.raDataService = raDataService;
     this.steamDataService = steamDataService;
     this.ps3DataService = ps3DataService;
     this.psVitaDataService = psVitaDataService;
     this.xbox360DataService = xbox360DataService;
+    this.ps4DataService = ps4DataService;
   }
 
   /**
@@ -63,66 +68,46 @@ export class GameDataService {
       }
     }
 
-    //All requests are executed simultaneously but method returns when all 4 are done
-
-    //RA console data
-    const raObs: Promise<ConsoleData[]> = this.raDataService.requestConsoleData(this.http);
-    //Steam console data
-    const steamObs: Promise<ConsoleData[]> = this.steamDataService.requestConsoleData(this.http);
-    //PS3 console data
-    const ps3Obs: Promise<ConsoleData[]> = this.ps3DataService.requestConsoleData(this.http);
-    //PS vita console data
-    const psVitaObs: Promise<ConsoleData[]> = this.psVitaDataService.requestConsoleData(this.http);
-    //Xbox 360 console data
-    const xbox360Obs: Promise<ConsoleData[]> = this.xbox360DataService.requestConsoleData(this.http);
-
     console.log("Requesting console data for sources : " + this.sourcesToRequest);
 
-    return Promise.all([
-      this.sourcesToRequest.includes(ConsoleSource.RETRO_ACHIEVEMENTS) ? raObs : Promise.resolve<ConsoleData[]>([]),
-      this.sourcesToRequest.includes(ConsoleSource.STEAM) ? steamObs : Promise.resolve<ConsoleData[]>([]),
-      this.sourcesToRequest.includes(ConsoleSource.PS3) ? ps3Obs : Promise.resolve<ConsoleData[]>([]),
-      this.sourcesToRequest.includes(ConsoleSource.PSVITA) ? psVitaObs : Promise.resolve<ConsoleData[]>([]),
-      this.sourcesToRequest.includes(ConsoleSource.XBOX_360) ? xbox360Obs : Promise.resolve<ConsoleData[]>([])
-    ]).then((allRes) => {
-      allRes.forEach(processing);
-    })
+    //All requests are executed simultaneously but method returns when all are done
+    return Promise.all(
+      Object.values(ConsoleSource).map(source =>
+        this.sourcesToRequest.includes(source) ? this.getService(source)?.requestConsoleData(this.http) ??
+          Promise.resolve<ConsoleData[]>([]) : Promise.resolve<ConsoleData[]>([])
+      )).then((allRes) => {
+        allRes.forEach(processing);
+      })
   }
 
   async requestAllGameData(model: Model): Promise<any> {
     console.log("Requesting game data for sources : " + this.sourcesToRequest);
 
-    return Promise.all([
-      this.sourcesToRequest.includes(ConsoleSource.RETRO_ACHIEVEMENTS) ? this.raDataService.requestAllGameData(model, this.http) : Promise.resolve<ConsoleData[]>([]),
-      this.sourcesToRequest.includes(ConsoleSource.STEAM) ? this.steamDataService.requestAllGameData(model, this.http) : Promise.resolve<ConsoleData[]>([]),
-      this.sourcesToRequest.includes(ConsoleSource.PS3) ? this.ps3DataService.requestAllGameData(model, this.http) : Promise.resolve<ConsoleData[]>([]),
-      this.sourcesToRequest.includes(ConsoleSource.PSVITA) ? this.psVitaDataService.requestAllGameData(model, this.http) : Promise.resolve<ConsoleData[]>([]),
-      this.sourcesToRequest.includes(ConsoleSource.XBOX_360) ? this.xbox360DataService.requestAllGameData(model, this.http) : Promise.resolve<ConsoleData[]>([])
-    ]).then(() => { });
+    return Promise.all(
+      Object.values(ConsoleSource).map(source =>
+        this.sourcesToRequest.includes(source) ? this.getService(source)?.requestAllGameData(model, this.http) ??
+          Promise.resolve<ConsoleData[]>([]) : Promise.resolve<ConsoleData[]>([])
+      )).then(() => { });
   }
 
   async requestExistingData(model: Model): Promise<any> {
     console.log("Requesting existing game data for sources : " + this.sourcesToRequest);
 
-    return Promise.all([
-      this.raDataService.requestExistingGameData(model, this.http),
-      this.steamDataService.requestExistingGameData(model, this.http),
-      this.ps3DataService.requestExistingGameData(model, this.http),
-      this.psVitaDataService.requestExistingGameData(model, this.http),
-      this.xbox360DataService.requestExistingGameData(model, this.http)
-    ]).then(() => { });
+    return Promise.all(
+      Object.values(ConsoleSource).map(source =>
+        this.sourcesToRequest.includes(source) ? this.getService(source)?.requestExistingGameData(model, this.http) ??
+          Promise.resolve<ConsoleData[]>([]) : Promise.resolve<ConsoleData[]>([])
+      )).then(() => { });
   }
 
   async requestCompareData(model: Model): Promise<any> {
     console.log("Requesting compare game data for sources : " + this.sourcesToRequest);
 
-    return Promise.all([
-      this.sourcesToRequest.includes(ConsoleSource.RETRO_ACHIEVEMENTS) ? this.raDataService.compareData(model, this.http) : Promise.resolve<ConsoleData[]>([]),
-      this.sourcesToRequest.includes(ConsoleSource.STEAM) ? this.steamDataService.compareData(model, this.http) : Promise.resolve<ConsoleData[]>([]),
-      this.sourcesToRequest.includes(ConsoleSource.PS3) ? this.ps3DataService.compareData(model, this.http) : Promise.resolve<ConsoleData[]>([]),
-      this.sourcesToRequest.includes(ConsoleSource.PSVITA) ? this.psVitaDataService.compareData(model, this.http) : Promise.resolve<ConsoleData[]>([]),
-      this.sourcesToRequest.includes(ConsoleSource.XBOX_360) ? this.xbox360DataService.compareData(model, this.http) : Promise.resolve<ConsoleData[]>([])
-    ]).then(() => { });
+    return Promise.all(
+      Object.values(ConsoleSource).map(source =>
+        this.sourcesToRequest.includes(source) ? this.getService(source)?.compareData(model, this.http) ??
+          Promise.resolve<ConsoleData[]>([]) : Promise.resolve<ConsoleData[]>([])
+      )).then(() => { });
   }
 
   async requestGameData(data: GameData, model: Model): Promise<any> {
@@ -197,6 +182,8 @@ export class GameDataService {
         return this.steamDataService;
       case ConsoleSource.XBOX_360:
         return this.xbox360DataService;
+      case ConsoleSource.PS4:
+        return this.ps4DataService;
       default:
         console.log("No service for source " + source);
         return null;

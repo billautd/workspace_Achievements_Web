@@ -89,7 +89,7 @@ public class PlayniteService {
 			Log.error("Playnite completion status " + playniteStatus + " not managed");
 			return data;
 		}
-		Log.debug(
+		Log.trace(
 				"Playnite game " + data.getName() + " for " + data.getPlatform() + " is " + data.getCompletionStatus());
 		return data;
 	}
@@ -111,7 +111,7 @@ public class PlayniteService {
 			Log.error("Playnite source " + playniteSource + " not managed");
 			return data;
 		}
-		Log.debug("Playnite game " + data.getName() + " for " + data.getPlatform() + " is from " + data.getSource());
+		Log.trace("Playnite game " + data.getName() + " for " + data.getPlatform() + " is from " + data.getSource());
 		return data;
 	}
 }

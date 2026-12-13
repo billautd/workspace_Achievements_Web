@@ -86,7 +86,8 @@ export class Table {
       steam: true,
       ps3: true,
       psvita: true,
-      xbox360: true
+      xbox360: true,
+      ps4: false
     });
 
     //No data is passed through this behavior subject, it's only a trigger to refresh table data
@@ -179,6 +180,9 @@ export class Table {
     if (this.sourcesToRequest.controls.xbox360.value) {
       this.gameDataService.sourcesToRequest.push(ConsoleSource.XBOX_360);
     }
+    if (this.sourcesToRequest.controls.ps4.value) {
+      this.gameDataService.sourcesToRequest.push(ConsoleSource.PS4);
+    }
     console.log("Sources to request : " + this.gameDataService.sourcesToRequest)
   }
 
@@ -246,24 +250,6 @@ export class Table {
 
   percentageText(data: GameData) {
     return Number(data.Percent).toLocaleString(undefined, { style: 'percent', minimumFractionDigits: 0 });
-  }
-
-  openURL(data: GameData): void {
-    let url: string;
-    let csl: ConsoleData | undefined = this.model.getConsoleData().get(data.ConsoleID);
-    if (csl?.Source === ConsoleSource.STEAM) {
-      url = "https://store.steampowered.com/app/" + data.ID;
-    } else if (csl?.Source === ConsoleSource.PS3 || csl?.Source === ConsoleSource.PSVITA) {
-      url = "https://www.psnprofiles.com/trophies/" + data.ID;
-    } else if (csl?.Source === ConsoleSource.XBOX_360) {
-      url = "https://www.xboxachievements.com/game/" + this.parseXBOXGameName(data.Title) + "/achievements";
-    } else if (csl?.Source === ConsoleSource.RETRO_ACHIEVEMENTS) {
-      url = "https://retroachievements.org/game/" + data.ID;
-    } else {
-      console.log("No console source found for game " + data);
-      return;
-    }
-    window.open(url, "_blank");
   }
 
   selectGameData(data: GameData): void {

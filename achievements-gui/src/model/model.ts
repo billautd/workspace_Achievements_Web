@@ -9,6 +9,7 @@ export const STEAM_CONSOLE_ID: number = 100000;
 export const PS3_CONSOLE_ID: number = 200000;
 export const PSVITA_CONSOLE_ID: number = 300000;
 export const XBOX360_CONSOLE_ID: number = 400000;
+export const PS4_CONSOLE_ID: number = 500000;
 
 @Injectable({
   providedIn: 'root'

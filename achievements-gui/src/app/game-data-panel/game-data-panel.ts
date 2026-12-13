@@ -219,6 +219,8 @@ export class GameDataPanel {
         return "steam.png";
       case ConsoleSource.XBOX_360:
         return "xbox360.png";
+      case ConsoleSource.PS4:
+        return "ps4.png";
       default:
         console.log("No icon for source " + source);
         return "";

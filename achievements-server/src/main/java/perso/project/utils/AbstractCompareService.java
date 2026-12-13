@@ -89,6 +89,12 @@ public abstract class AbstractCompareService {
 	private void compareDatabaseToLocal(final List<PlayniteGameData> playniteData, final List<GameData> gameData,
 			final List<CompareData> compareData) {
 		gameData.forEach(databaseGame -> {
+
+			// Ignore PS4 for now
+			if (ConsoleSourceEnum.PS4.getName().equals(databaseGame.getConsoleName())) {
+				return;
+			}
+
 			final Optional<PlayniteGameData> playniteGameFoundOpt = playniteData.stream()
 					.filter(playniteGame -> playniteGame.getName().equals(databaseGame.getTitle())
 							&& (playniteGame.getPlatform().equals(databaseGame.getConsoleName())
@@ -104,7 +110,7 @@ public abstract class AbstractCompareService {
 	}
 
 	protected CompareData getOKCompareData(final PlayniteGameData playniteGame, final int consoleId) {
-		Log.debug(playniteGame.getName() + " for " + playniteGame.getPlatform() + " => OK");
+		Log.trace(playniteGame.getName() + " for " + playniteGame.getPlatform() + " => OK");
 		return new CompareData(playniteGame.getPlatform(), consoleId, playniteGame.getName(), playniteGame.getSource(),
 				CompareDataStatusEnum.OK);
 	}

@@ -55,4 +55,15 @@
         </div>
     </div>
     }
+    @if(hasPS4()){
+    <div class="loading-progress-bar">
+        <div class="loading-icon">
+            <img src="ps4.png" class="ps4-icon">
+        </div>
+        <mat-progress-bar class="data-progress-bar" mode="determinate" [value]="progressPS4"></mat-progress-bar>
+        <div class="data-progress-bar-text">
+            {{progressTextPS4}}
+        </div>
+    </div>
+    }
 </div>

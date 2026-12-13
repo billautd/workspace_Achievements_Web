@@ -38,21 +38,12 @@ public class PS3RequestService extends AbstractPSNRequestService {
 	static final String BASE64_PREFIX = "data:image/png;base64,";
 
 	@Inject
-	@ConfigProperty(name = "ps3.html.folder.path")
-	private Path ps3HTMLPath;
-
-	@Inject
 	@ConfigProperty(name = "ps3.emulator.data")
 	private Path ps3EmulatorData;
 
 	@Inject
 	@ConfigProperty(name = "ps3.local.data.path")
 	private Path ps3LocalDataPath;
-
-	@Override
-	protected Path getHTMLPath() {
-		return ps3HTMLPath;
-	}
 
 	@Override
 	protected ConsoleSourceEnum getSource() {
@@ -69,13 +60,17 @@ public class PS3RequestService extends AbstractPSNRequestService {
 		return ps3LocalDataPath;
 	}
 
+	@Override
+	protected String getPlatformFilter() {
+		return "PS3";
+	}
+
 	/**
 	 * Code based on<br>
 	 * https://github.com/Lacro59/playnite-successstory-plugin/blob/master/source/Clients/Rpcs3Achievements.cs
 	 */
 	@Override
 	protected void parseAchievements(final List<GameData> gameData) {
-		readStandaloneGamesByIds();
 		for (final File trophyFolder : ps3EmulatorData.toFile().listFiles()) {
 			final String gameUUID = trophyFolder.getName();
 			// Game data file
@@ -102,25 +97,17 @@ public class PS3RequestService extends AbstractPSNRequestService {
 	}
 
 	private Optional<GameData> readGameDataFile(final File gameDataFile, final String gameUUID) {
-		final String gameName = model.getStandaloneGamesByIds().get(getSource()).get(gameUUID);
-		if (gameName == null) {
-			Log.error("Cannot find PSVita game for UUID " + gameUUID);
-			return Optional.empty();
-		}
-
 		try {
 			final Optional<GameData> gameDataOpt = model.getConsoleDataMap().get(Model.PS3_CONSOLE_ID).getGameDataMap()
-					.values().stream().filter(g -> g.getTitle().equals(gameName)).findFirst();
+					.values().stream().filter(g -> g.getUUID().equals(gameUUID)).findFirst();
 			if (gameDataOpt.isEmpty()) {
-				Log.error("Could not find PS3 game " + gameName + " for UUID " + gameUUID);
+				Log.error("Could not find PS3 game for UUID " + gameUUID);
 				return gameDataOpt;
 			}
-			Log.info("Found PS3 game " + gameName + " for UUID " + gameUUID);
+			final GameData gameData = gameDataOpt.get();
+			Log.info("Found PS3 game " + gameData.getTitle() + " for UUID " + gameUUID);
 
 			final JsonNode node = xmlMapper.readTree(gameDataFile);
-			// Link UUID to game found
-			final GameData gameData = gameDataOpt.get();
-			gameData.setUUID(gameUUID);
 
 			// Read achievement descriptions
 			gameData.getAchievementData().clear();
@@ -316,5 +303,4 @@ public class PS3RequestService extends AbstractPSNRequestService {
 		return Path.of(ps3EmulatorData + "\\" + gameUUID + "\\" + TROPHY_ICON_PREFIX
 				+ String.format("%03d", achievementId) + TROPHY_ICON_SUFFIX);
 	}
-
 }

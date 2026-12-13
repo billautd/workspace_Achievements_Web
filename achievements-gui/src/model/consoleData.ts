@@ -5,7 +5,8 @@ export enum ConsoleSource {
     STEAM = "STEAM",
     PS3 = "PS3",
     PSVITA = "PSVITA",
-    XBOX_360 = "XBOX_360"
+    XBOX_360 = "XBOX_360",
+    PS4 = "PS4"
 }
 
 export type ConsoleData = {

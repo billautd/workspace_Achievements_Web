@@ -17,10 +17,16 @@ import perso.project.model.enums.CompletionStatusEnum;
 		// Steam
 		"playtime_forever", "img_icon_url", "playtime_windows_forever", "playtime_mac_forever",
 		"playtime_linux_forever", "playtime_deck_forever", "rtime_last_played", "content_descriptorids",
-		"playtime_disconnected", "has_community_visible_stats", "has_leaderboards", "playtime_2weeks" })
+		"playtime_disconnected", "has_community_visible_stats", "has_leaderboards", "playtime_2weeks",
+		// PSRay
+		"default_language", "platform", "region", "defined_trophies", "completed_players", "platinum_achievers",
+		"recent_players", "average_progress", "average_completion_time", "median_completion_time",
+		"p10_completion_time", "fastest_completion_time", "median_platinum_time", "difficult_trophy_count",
+		"translation_count", "created_at", "updated_at", "display_language", "available_languages", "platinum_rate",
+		"completion_rate", "localized_name", "icon_url" })
 public class GameData {
 	@JsonProperty("ID")
-	@JsonAlias({ "GameID", "appid" })
+	@JsonAlias({ "GameID", "appid", "id" })
 	private int id = 0;
 
 	@JsonProperty("Title")
@@ -62,6 +68,7 @@ public class GameData {
 	private double earnedRatio = 0d;
 
 	@JsonProperty("NumDistinctPlayersHardcore")
+	@JsonAlias("owners")
 	private int totalPlayers = 0;
 
 	@JsonProperty("HighestAwardKind")
@@ -80,6 +87,7 @@ public class GameData {
 	private String imageBase64 = "";
 
 	@JsonProperty("UUID")
+	@JsonAlias("np_communication_id")
 	private String UUID = "";
 
 	@JsonIgnore
