@@ -3,6 +3,7 @@ package perso.project.xbox360;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
@@ -71,14 +72,15 @@ public class Xbox360RequestService extends AbstractXboxRequestService {
 		// Find folder for profile info
 		File profileInfoFolder = null;
 		String profileId = "";
-		for (final File profileFolder : xboxEmulatorData.toFile().listFiles()) {
-			for (final File profileSubFolder : profileFolder.listFiles()) {
-				if (profileSubFolder.listFiles().length == 1
-						&& profileSubFolder.listFiles()[0].getName().equals(PROFILE_INFO_ID)) {
-					profileId = profileSubFolder.getName();
-					profileInfoFolder = profileSubFolder.listFiles()[0].listFiles()[0];
-				}
+		try {
+			final Optional<Path> profileInfoFolderOpt = Files.find(xboxEmulatorData, 50, (p, bfa) -> bfa.isDirectory())
+					.filter(f -> f.endsWith(PROFILE_INFO_ID)).findFirst();
+			if (profileInfoFolderOpt.isPresent()) {
+				profileInfoFolder = profileInfoFolderOpt.get().toFile().listFiles()[0];
+				profileId = profileInfoFolder.getParent();
 			}
+		} catch (IOException e) {
+			Log.error("Could not find Xenia profile", e);
 		}
 		if (profileInfoFolder == null || profileId.isEmpty()) {
 			Log.error("Could not find Xenia profile");
@@ -165,9 +167,10 @@ public class Xbox360RequestService extends AbstractXboxRequestService {
 			// Unlock time, unused
 			readBytes(hexStr, 16);
 			final String title = readUntilNull(hexStr);
-			// Unlocked description, unused
+			final String unlockedDescription = readUntilNull(hexStr);
+			// Description, unused (use unlocked description instead for hidden
+			// achievements)
 			readUntilNull(hexStr);
-			final String description = readUntilNull(hexStr);
 
 			ach.setId(achievementId);
 			ach.setDisplayOrder(ach.getId());
@@ -176,7 +179,7 @@ public class Xbox360RequestService extends AbstractXboxRequestService {
 			ach.setUnlockPercentage(100);
 			ach.setRealPoints(ach.getPoints());
 			ach.setDisplayName(GenericUtils.hexToAscii(title));
-			ach.setDescription(GenericUtils.hexToAscii(description));
+			ach.setDescription(GenericUtils.hexToAscii(unlockedDescription));
 
 			gameData.getAchievementData().add(ach);
 
