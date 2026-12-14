@@ -73,8 +73,7 @@ export class GameDataService {
     //All requests are executed simultaneously but method returns when all are done
     return Promise.all(
       Object.values(ConsoleSource).map(source =>
-        this.sourcesToRequest.includes(source) ? this.getService(source)?.requestConsoleData(this.http) ??
-          Promise.resolve<ConsoleData[]>([]) : Promise.resolve<ConsoleData[]>([])
+        this.getService(source)?.requestConsoleData(this.http) ?? Promise.resolve<ConsoleData[]>([])
       )).then((allRes) => {
         allRes.forEach(processing);
       })
@@ -91,12 +90,13 @@ export class GameDataService {
   }
 
   async requestExistingData(model: Model): Promise<any> {
-    console.log("Requesting existing game data for sources : " + this.sourcesToRequest);
+    console.log("Requesting existing game data for all sources");
+
+    await this.requestConsoleData(model);
 
     return Promise.all(
       Object.values(ConsoleSource).map(source =>
-        this.sourcesToRequest.includes(source) ? this.getService(source)?.requestExistingGameData(model, this.http) ??
-          Promise.resolve<ConsoleData[]>([]) : Promise.resolve<ConsoleData[]>([])
+        this.getService(source)?.requestExistingGameData(model, this.http) ?? Promise.resolve<ConsoleData[]>([])
       )).then(() => { });
   }
 
