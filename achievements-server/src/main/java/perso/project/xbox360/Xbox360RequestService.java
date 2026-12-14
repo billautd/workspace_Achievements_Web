@@ -176,8 +176,26 @@ public class Xbox360RequestService extends AbstractXboxRequestService {
 			ach.setDisplayOrder(ach.getId());
 			ach.setAchieved((flags & UNLOCKED_FLAG) == UNLOCKED_FLAG);
 			ach.setPoints(points);
-			ach.setUnlockPercentage(100);
-			ach.setRealPoints(ach.getPoints());
+			if (ach.getPoints() <= 10) {
+				ach.setUnlockPercentage(50);
+			} else if (10 < ach.getPoints() && ach.getPoints() <= 30) {
+				ach.setUnlockPercentage(20);
+			} else if (30 < ach.getPoints() && ach.getPoints() <= 50) {
+				ach.setUnlockPercentage(10);
+			} else {
+				ach.setUnlockPercentage(1);
+			}
+			// Retro achievements formula
+			// p = points
+			// a = achievers
+			// t = total users who have played the game
+			// r = 0.6
+			// RP = p * r + ( p * ( t / a ) * ( 1 - r ) )
+			// This formula is the same but replaces t / a by 100/percentage
+			double ratio = 0.6;
+			int truePoints = (int) Math.round(
+					(ach.getPoints() * ratio) + ach.getPoints() * (100 / ach.getUnlockPercentage()) * (1 - ratio));
+			ach.setRealPoints(truePoints);
 			ach.setDisplayName(GenericUtils.hexToAscii(title));
 			ach.setDescription(GenericUtils.hexToAscii(unlockedDescription));
 
