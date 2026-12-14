@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("AchievementsGUIImporter")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+3943fb94aadb6cd913b2855d7c8269f6db529259")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+305ae2663b283c05ea89892d04518a9ccde5cb65")]
 [assembly: System.Reflection.AssemblyProductAttribute("AchievementsGUIImporter")]
 [assembly: System.Reflection.AssemblyTitleAttribute("AchievementsGUIImporter")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
