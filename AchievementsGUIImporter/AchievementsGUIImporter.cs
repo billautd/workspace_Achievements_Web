@@ -12,6 +12,7 @@ using Playnite.SDK.Plugins;
 using System.Runtime.Serialization.Json;
 using Playnite.SDK.Models;
 using System.Linq;
+using System.Text;
 
 namespace AchievementsGUIImporter
 {
@@ -124,7 +125,7 @@ namespace AchievementsGUIImporter
         {
             if (context.Request.HttpMethod == "POST" && context.Request.Url.AbsolutePath == "/playnite/import")
             {
-                using (StreamReader reader = new StreamReader(context.Request.InputStream, context.Request.ContentEncoding))
+                using (StreamReader reader = new StreamReader(context.Request.InputStream, Encoding.UTF8))
                 {
                     string body = await reader.ReadToEndAsync();
                     logger.Info("Received message " + body);
@@ -143,7 +144,7 @@ namespace AchievementsGUIImporter
                                 logger.Info("Steam source : Ignored");
                                 return;
                             }
-                            GameSource source = PlayniteApi.Database.Sources.ToList().Find(s => s.Name == );
+                            GameSource source = PlayniteApi.Database.Sources.ToList().Find(s => s.Name == GetPlayniteSource(d.source));
                             logger.Info("Source : " + source);
                             game.SourceId = source.Id;
 

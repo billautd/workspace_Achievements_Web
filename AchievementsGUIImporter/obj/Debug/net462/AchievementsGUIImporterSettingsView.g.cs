@@ -53,8 +53,7 @@ namespace AchievementsGUIImporter {
                 return;
             }
             _contentLoaded = true;
-            System.Uri resourceLocater = new System.Uri(("/AchievementsGUIImporter;V1.0.0.0;component/achievementsguiimportersettingsview.x" +
-                    "aml"), System.UriKind.Relative);
+            System.Uri resourceLocater = new System.Uri("/AchievementsGUIImporter;component/achievementsguiimportersettingsview.xaml", System.UriKind.Relative);
             
             #line 1 "..\..\..\AchievementsGUIImporterSettingsView.xaml"
             System.Windows.Application.LoadComponent(this, resourceLocater);
