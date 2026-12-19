@@ -50,7 +50,7 @@ export class RAGameDataService extends AbstractSpecificGameDataService {
         consoleData.Games.set(game.ID, game);
       }
       //Force refresh data
-      model.refreshData(gameData);
+      model.refreshAllData();
     }
 
     //Get completion progress beforehand

@@ -45,6 +45,10 @@ export class Model {
     return list;
   }
 
+  refreshAllData(): void {
+    this.refreshData(this.flattenMap());
+  }
+
   /**
    * Refresh table data source, while avoiding refreshing the whole table every time
    * @param gameData Data to refresh in table.

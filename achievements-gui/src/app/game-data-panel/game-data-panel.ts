@@ -175,7 +175,6 @@ export class GameDataPanel {
   }
 
   clearAchievement() {
-    console.log("clear");
     this.selectedAchievement = null;
   }
 

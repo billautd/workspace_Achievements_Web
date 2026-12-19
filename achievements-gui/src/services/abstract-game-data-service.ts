@@ -75,7 +75,6 @@ export abstract class AbstractSpecificGameDataService {
       return null;
     }
     //Add game to console game map
-    console.log(fullGameData);
     consoleData.Games.set(fullGameData.ID, fullGameData)
     this.writeDatabase(http);
 

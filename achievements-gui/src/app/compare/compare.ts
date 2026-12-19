@@ -70,6 +70,7 @@ export class Compare {
   }
 
   importAllGames(): void {
+    console.log("Importing games to Playnite")
     let compareData: CompareData[] = [];
     this.model.getCompareData().forEach((v, k) => {
       let notInLocalCompareData: CompareData[] = v.filter(data => data.status == CompareDataStatusEnum.NOT_IN_LOCAL);

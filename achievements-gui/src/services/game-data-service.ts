@@ -61,11 +61,15 @@ export class GameDataService {
   async requestConsoleData(model: Model): Promise<any> {
     const processing = (consoleData: ConsoleData[]) => {
       for (const cons of consoleData) {
-        //Init map
-        cons.Games = new Map();
-        //Add console data to model map
-        model.getConsoleData().set(cons.ID, cons);
+        if (!model.getConsoleData().has(cons.ID)) {
+          //Init map
+          cons.Games = new Map();
+          //Add console data to model map
+          model.getConsoleData().set(cons.ID, cons);
+        }
       }
+
+      model.refreshAllData();
     }
 
     console.log("Requesting console data for sources : " + this.sourcesToRequest);
