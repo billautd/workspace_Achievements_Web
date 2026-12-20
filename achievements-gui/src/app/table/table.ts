@@ -22,6 +22,7 @@ import { GameDataService } from '../../services/game-data-service';
 import { LoadingDialog } from '../loading-dialog/loading-dialog';
 import { UtilsService } from '../../services/utils-service';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { PingService } from '../../services/ping-service';
 
 interface FilterData {
   text: string;
@@ -70,14 +71,17 @@ export class Table {
 
   model: Model;
   gameDataService: GameDataService;
+  pingService: PingService;
 
   http: HttpClient = inject(HttpClient);
   isRequestRunning: boolean = false;
 
   constructor(model: Model,
-    gameDataService: GameDataService) {
+    gameDataService: GameDataService,
+    pingService: PingService) {
     this.model = model;
     this.gameDataService = gameDataService;
+    this.pingService = pingService;
   }
 
   ngOnInit() {
@@ -162,6 +166,10 @@ export class Table {
           return item.Title;
       }
     }
+
+    this.pingService.ping().then(dummy => {
+      this.requestAllExistingData();
+    })
   }
 
   updateSources(): void {
