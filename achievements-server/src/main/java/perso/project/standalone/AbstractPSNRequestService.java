@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.http.HttpResponse;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,6 +22,7 @@ public abstract class AbstractPSNRequestService extends AbstractStandaloneReques
 	static final String TROPHIES_METHOD = "trophies";
 
 	static final int DELAY_MS = 5000;
+	static final String PSN_UUID_FORMAT = "{0} ({1})";
 
 	protected abstract String getPlatformFilter();
 
@@ -52,6 +54,18 @@ public abstract class AbstractPSNRequestService extends AbstractStandaloneReques
 		final List<GameData> gameData = new ArrayList<>();
 		// Pagination
 		requestGamesDataLoop(1, gameData);
+
+		// If game name already exists, add UUID
+		gameData.forEach(g -> {
+			final List<GameData> gamesWithSameName = gameData.stream()
+					.filter(existingGame -> g.getTitle().equals(existingGame.getTitle())).toList();
+			if (gamesWithSameName.size() > 1) {
+				gamesWithSameName.forEach(game -> {
+					game.setTitle(MessageFormat.format(PSN_UUID_FORMAT, game.getTitle(), game.getUUID()));
+					Log.debug("Updated game to " + game.getTitle());
+				});
+			}
+		});
 
 		Log.info("Found " + gameData.size() + " played games");
 		gameData.forEach(data -> {
