@@ -65,6 +65,9 @@ public class SteamRequestService extends AbstractSingleIdRequestService {
 	static final String IMAGE_URL = "http://media.steampowered.com/steamcommunity/public/images/apps/";
 	static final String IMAGE_URL_SUFFIX = ".jpg";
 
+	static final String OLD_ACH_URL = "https://steamcdn-a.akamaihd.net/steamcommunity/public";
+	static final String NEW_ACH_URL = "https://shared.fastly.steamstatic.com/community_assets";
+
 	boolean isJavaSteamRunning = false;
 	String accessToken;
 
@@ -365,8 +368,14 @@ public class SteamRequestService extends AbstractSingleIdRequestService {
 					// Update data from existing achievement
 					achievement.setDisplayName(ach.getDisplayName());
 					achievement.setDescription(ach.getDescription());
-					achievement.setIconLockedURL(ach.getIconLockedURL());
-					achievement.setIconUnlockedURL(ach.getIconUnlockedURL());
+
+					// URL for achievements icon has changed in Steam backend but not all games have
+					// updated their URLS
+					String iconLockedURL = ach.getIconLockedURL().replace(OLD_ACH_URL, NEW_ACH_URL);
+					String iconUnlockedURL = ach.getIconUnlockedURL().replace(OLD_ACH_URL, NEW_ACH_URL);
+
+					achievement.setIconLockedURL(iconLockedURL);
+					achievement.setIconUnlockedURL(iconUnlockedURL);
 					achievement.setHidden(ach.isHidden());
 					if (existingAchievement.isEmpty()) {
 						gameData.getAchievementData().add(achievement);
