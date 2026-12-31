@@ -232,6 +232,10 @@ export class GameDataPanel {
     }
   }
 
+  openURL(game: GameData) {
+    UtilsService.openURL(game, this.model);
+  }
+
   selectRandom() {
     const notAchievementsAchs: AchievementData[] = this.sortedAchievements.filter(ach => !ach.achieved);
     const rdmIndex = Math.floor(Math.random() * notAchievementsAchs.length);

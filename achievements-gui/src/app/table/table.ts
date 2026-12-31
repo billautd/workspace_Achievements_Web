@@ -253,6 +253,10 @@ export class Table {
     return this.data.filteredData.length + " games";
   }
 
+  openURL(game: GameData) {
+    UtilsService.openURL(game, this.model);
+  }
+
   achievementsText(data: GameData) {
     return data.NumAwardedHardcore + " / " + data.MaxPossible;
   }
@@ -263,10 +267,6 @@ export class Table {
 
   selectGameData(data: GameData): void {
     this.selectTableEntry.emit(data);
-  }
-
-  parseXBOXGameName(name: string): string {
-    return name.replace(/[()™:]/g, "").replace(/ /g, "-").toLowerCase();
   }
 
   isSocketDone(): boolean {

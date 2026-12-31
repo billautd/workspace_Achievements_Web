@@ -55,10 +55,6 @@ export class SearchGameData {
     this.filterText = "";
   }
 
-  sanitizeString(str: string): string {
-    return str.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  }
-
   completionStatusClass(status: CompletionStatusType): any {
     return UtilsService.completionStatusClass(status);
   }

@@ -1,6 +1,7 @@
 import { AchievementType } from "../model/achievementData";
-import { ConsoleSource } from "../model/consoleData";
-import { CompletionStatusType } from "../model/gameData";
+import { ConsoleData, ConsoleSource } from "../model/consoleData";
+import { CompletionStatusType, GameData } from "../model/gameData";
+import { Model } from "../model/model";
 
 export class UtilsService {
   static delay(ms: number): Promise<any> {
@@ -271,5 +272,31 @@ export class UtilsService {
 
   static spaceNumber(n: number): string {
     return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+  }
+
+  static sanitizeString(str: string): string {
+    return str.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
+  static openURL(data: GameData, model: Model): void {
+    let url: string;
+    let csl: ConsoleData | undefined = model.getConsoleData().get(data.ConsoleID);
+    if (csl?.Source === ConsoleSource.STEAM) {
+      url = "https://store.steampowered.com/app/" + data.ID;
+    } else if (csl?.Source === ConsoleSource.PS3 || csl?.Source === ConsoleSource.PSVITA) {
+      url = "https://psnprofiles.com/search/games?q=" + UtilsService.sanitizeString(data.Title);
+    } else if (csl?.Source === ConsoleSource.XBOX_360) {
+      url = "https://www.xboxachievements.com/game/" + this.parseXBOXGameName(data.Title) + "/achievements";
+    } else if (csl?.Source === ConsoleSource.RETRO_ACHIEVEMENTS) {
+      url = "https://retroachievements.org/game/" + data.ID;
+    } else {
+      console.log("No console source found for game " + data);
+      return;
+    }
+    window.open(url, "_blank");
+  }
+
+  static parseXBOXGameName(name: string): string {
+    return name.replace(/[()™:]/g, "").replace(/ /g, "-").toLowerCase();
   }
 }

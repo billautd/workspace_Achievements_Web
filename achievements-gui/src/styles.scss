@@ -154,3 +154,15 @@ button:hover:enabled {
   border: 1px solid white;
 
 }
+
+.urlButton {
+  background: transparent;
+  border: 0px;
+  color: white;
+  text-decoration: underline;
+  font-size: medium;
+}
+
+.urlButton:hover {
+  cursor: pointer;
+}
