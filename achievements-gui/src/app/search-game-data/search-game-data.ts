@@ -33,7 +33,7 @@ export class SearchGameData {
   ) {
     this.model = model;
     this.dialogRef = dialogRef;
-    this.filterTextChanged.pipe(debounceTime(1000)).subscribe(val => this.applyFilter())
+    this.filterTextChanged.pipe(debounceTime(300)).subscribe(val => this.applyFilter())
   }
 
   onKeyUp(event: Event) {

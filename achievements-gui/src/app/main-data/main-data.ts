@@ -1,4 +1,4 @@
-import { Component, ViewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { ConsoleData, ConsoleSource } from '../../model/consoleData';
 import { Model, PS3_CONSOLE_ID, PSVITA_CONSOLE_ID, STEAM_CONSOLE_ID, XBOX360_CONSOLE_ID } from '../../model/model';
 import { GameDataService } from '../../services/game-data-service';
@@ -16,7 +16,8 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
   selector: 'app-main-data',
   imports: [MatTableModule, MatFormFieldModule, FormsModule, ReactiveFormsModule, MatSelectModule, MatProgressBarModule, MatSortModule],
   templateUrl: './main-data.html',
-  styleUrl: './main-data.scss'
+  styleUrl: './main-data.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class MainData {
   //Table data
