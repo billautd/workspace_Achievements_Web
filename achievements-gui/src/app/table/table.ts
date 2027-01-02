@@ -50,6 +50,8 @@ export class Table {
   @ViewChild(MatSort) sort!: MatSort;
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
+  pageSizeOptions = [25, 100, 500, 1000, 5000];
+
   data: MatTableDataSource<GameData> = new MatTableDataSource<GameData>();
   columnsToDisplay: string[] = ["Title", "ConsoleName", "CompletionStatus", "Achievements", "Points", "Ratio", "Percentage", "ID", "LinkToData"];
   filterText: string = "";
