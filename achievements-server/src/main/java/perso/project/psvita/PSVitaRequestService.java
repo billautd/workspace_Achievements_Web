@@ -6,7 +6,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Base64;
-import java.util.List;
 import java.util.Optional;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
@@ -19,6 +18,7 @@ import jakarta.inject.Inject;
 import perso.project.model.AchievementData;
 import perso.project.model.GameData;
 import perso.project.model.Model;
+import perso.project.model.enums.AchievementRarityEnum;
 import perso.project.model.enums.ConsoleSourceEnum;
 import perso.project.standalone.AbstractPSNRequestService;
 import perso.project.utils.GenericUtils;
@@ -65,7 +65,7 @@ public class PSVitaRequestService extends AbstractPSNRequestService {
 	}
 
 	@Override
-	protected void parseAchievements(final List<GameData> gameData) {
+	protected void parseAchievementsFiles() {
 		for (final File appFolder : psVitaEmulatorGameData.toFile().listFiles()) {
 			final String gameUUID = appFolder.getName();
 			// Game data file
@@ -162,31 +162,15 @@ public class PSVitaRequestService extends AbstractPSNRequestService {
 		ach.setDisplayName(trophyNode.get("name").asText());
 		ach.setDescription(trophyNode.get("detail").asText());
 		// Set points
-		ach.setPoints(switch (trophyNode.get("ttype").asText()) {
-		case "B" -> 15;
-		case "S" -> 30;
-		case "G" -> 90;
-		case "P" -> 300;
-		default -> 0;
-		});
-		ach.setUnlockPercentage(switch (trophyNode.get("ttype").asText()) {
-		case "B" -> 50;
-		case "S" -> 20;
-		case "G" -> 10;
-		case "P" -> 1;
-		default -> 0;
-		});
-		// Retro achievements formula
-		// p = points
-		// a = achievers
-		// t = total users who have played the game
-		// r = 0.6
-		// RP = p * r + ( p * ( t / a ) * ( 1 - r ) )
-		// This formula is the same but replaces t / a by 100/percentage
-		double ratio = 0.6;
-		int truePoints = (int) Math
-				.round((ach.getPoints() * ratio) + ach.getPoints() * (100 / ach.getUnlockPercentage()) * (1 - ratio));
-		ach.setRealPoints(truePoints);
+		final AchievementRarityEnum rarity = switch (trophyNode.get("ttype").asText()) {
+		case "B" -> AchievementRarityEnum.BRONZE;
+		case "S" -> AchievementRarityEnum.SILVER;
+		case "G" -> AchievementRarityEnum.GOLD;
+		case "P" -> AchievementRarityEnum.PLATINUM;
+		default -> null;
+		};
+
+		computePointsFromAchievementData(ach, rarity);
 
 		return ach;
 	}
@@ -222,44 +206,6 @@ public class PSVitaRequestService extends AbstractPSNRequestService {
 		} catch (final Exception e) {
 			Log.error("Error reading " + userDataFile.getName(), e);
 		}
-		return gameData;
-	}
-
-	@Override
-	protected GameData parseAchievementData(final GameData gameData) {
-		gameData.setTotalAchievements(gameData.getAchievementData().size());
-		gameData.setAwardedAchievements(
-				(int) gameData.getAchievementData().stream().filter(ach -> ach.isAchieved()).count());
-
-		// Parse completion status
-		parseCompletionStatus(gameData);
-
-		// Parse achievements percentage and points
-		setGameAchievementPercent(gameData);
-
-		// Parse total achievement data
-		gameData.setTotalPoints(gameData.getAchievementData().stream().mapToInt(AchievementData::getPoints).sum());
-		gameData.setTruePoints(gameData.getAchievementData().stream().mapToInt(AchievementData::getRealPoints).sum());
-		if (gameData.getTotalPoints() != 0) {
-			gameData.setRatio((double) gameData.getTruePoints() / gameData.getTotalPoints());
-		} else {
-			gameData.setRatio(1);
-		}
-
-		// Parse earned achievement data
-		gameData.setEarnedPoints(gameData.getAchievementData().stream().filter(AchievementData::isAchieved)
-				.mapToInt(AchievementData::getPoints).sum());
-		gameData.setEarnedTruePoints(gameData.getAchievementData().stream().filter(AchievementData::isAchieved)
-				.mapToInt(AchievementData::getRealPoints).sum());
-		if (gameData.getEarnedPoints() != 0) {
-			gameData.setEarnedRatio((double) gameData.getEarnedTruePoints() / gameData.getEarnedPoints());
-		} else {
-			gameData.setEarnedRatio(1);
-		}
-
-		Log.info(gameData.getTitle() + " (" + gameData.getId() + ") for PSVita is " + gameData.getCompletionStatus()
-				+ " with " + gameData.getAwardedAchievements() + " / " + gameData.getTotalAchievements()
-				+ " achievements and " + gameData.getTotalPoints() + " (" + gameData.getTruePoints() + ") points");
 		return gameData;
 	}
 

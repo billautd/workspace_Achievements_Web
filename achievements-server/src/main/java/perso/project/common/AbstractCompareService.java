@@ -1,4 +1,4 @@
-package perso.project.utils;
+package perso.project.common;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,9 +21,7 @@ public abstract class AbstractCompareService {
 
 	protected abstract ConsoleSourceEnum getSource();
 
-	protected int getId() {
-		return -1;
-	}
+	protected abstract int getConsoleId();
 
 	public List<CompareData> getCompareData() {
 		final List<PlayniteGameData> playniteData = model.getPlayniteGameDataForSources(List.of(getSource()));
@@ -45,7 +43,7 @@ public abstract class AbstractCompareService {
 		playniteData.forEach(playniteGame -> {
 			// Check if console data exists
 			final Optional<ConsoleData> consoleIdOpt = model.getConsoleDataMap().values().stream()
-					.filter(c -> c.getName().equals(playniteGame.getPlatform()) || c.getId() == getId()).findFirst();
+					.filter(c -> c.getName().equals(playniteGame.getPlatform()) || c.getId() == getConsoleId()).findFirst();
 			if (consoleIdOpt.isEmpty()) {
 				Log.error("No console data found for playnite game " + playniteGame.getName() + " with platform "
 						+ playniteGame.getPlatform());
@@ -60,7 +58,7 @@ public abstract class AbstractCompareService {
 			final Optional<GameData> databaseGameFoundOpt = gameData.stream()
 					.filter(databaseGame -> playniteGame.getName().equals(databaseGame.getTitle())
 							&& (playniteGame.getPlatform().equals(databaseGame.getConsoleName())
-									|| databaseGame.getConsoleId() == getId()))
+									|| databaseGame.getConsoleId() == getConsoleId()))
 					.findFirst();
 			// Check if game in Playnite is in database
 			if (databaseGameFoundOpt.isEmpty()) {
@@ -98,7 +96,7 @@ public abstract class AbstractCompareService {
 			final Optional<PlayniteGameData> playniteGameFoundOpt = playniteData.stream()
 					.filter(playniteGame -> playniteGame.getName().equals(databaseGame.getTitle())
 							&& (playniteGame.getPlatform().equals(databaseGame.getConsoleName())
-									|| databaseGame.getConsoleId() == getId()))
+									|| databaseGame.getConsoleId() == getConsoleId()))
 					.findFirst();
 			// Check if game in database is in playnite
 			if (playniteGameFoundOpt.isEmpty()) {

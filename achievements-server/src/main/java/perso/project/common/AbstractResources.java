@@ -1,4 +1,4 @@
-package perso.project.utils;
+package perso.project.common;
 
 import java.nio.file.Path;
 import java.util.List;
@@ -16,6 +16,7 @@ import perso.project.model.MainModel;
 import perso.project.model.enums.ConsoleSourceEnum;
 import perso.project.playnite.PlayniteService;
 import perso.project.steam.SteamRequestService;
+import perso.project.utils.DatabaseService;
 
 public abstract class AbstractResources {
 	@Inject

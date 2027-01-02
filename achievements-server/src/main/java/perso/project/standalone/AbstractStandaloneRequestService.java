@@ -1,18 +1,50 @@
 package perso.project.standalone;
 
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
+
+import org.eclipse.microprofile.config.inject.ConfigProperty;
+
+import com.fasterxml.jackson.core.type.TypeReference;
 
 import io.quarkus.logging.Log;
-import perso.project.model.ConsoleData;
+import jakarta.inject.Inject;
+import perso.project.common.AbstractSingleIdRequestService;
+import perso.project.model.AchievementData;
 import perso.project.model.GameData;
 import perso.project.model.enums.CompletionStatusEnum;
-import perso.project.utils.AbstractSingleIdRequestService;
+import perso.project.model.enums.ConsoleSourceEnum;
 
+/**
+ * Class with common methods for standalone consoles (Right now PS3, PSVita,
+ * XBox360 and soon PS4)
+ */
 public abstract class AbstractStandaloneRequestService extends AbstractSingleIdRequestService {
-	protected abstract void parseAchievements(final List<GameData> gameData);
+	/**
+	 * Parse directory in emulator files to find game achievements files
+	 * 
+	 */
+	protected abstract void parseAchievementsFiles();
 
-	protected abstract void getGamesData();
+	/**
+	 * Get list of games for console
+	 * 
+	 * @return List of games for console
+	 */
+	protected abstract List<GameData> getGamesData();
 
+	@Inject
+	@ConfigProperty(name = "standalone.games.by.ids.path")
+	private Path standaloneGamesByIdsPath;
+
+	/**
+	 * Gets console games, local data and parses achyievements for already played
+	 * games
+	 * 
+	 * @return
+	 */
 	public List<GameData> getAllData() {
 		Log.info("Getting all " + getSource() + " games");
 		getGamesData();
@@ -20,28 +52,56 @@ public abstract class AbstractStandaloneRequestService extends AbstractSingleIdR
 		final List<GameData> gameData = model.getConsoleDataMap().get(getId()).getGameDataMap().values().stream()
 				.toList();
 		Log.info("Processing " + gameData.size() + " " + getSource() + " games");
-		parseAchievements(gameData);
+		parseAchievementsFiles();
 		return gameData;
 	}
 
 	@Override
-	public List<ConsoleData> getConsoleIds() {
-		ConsoleData saConsoleData;
-		if (!model.getConsoleDataMap().containsKey(getId())) {
-			Log.info("Getting " + getSource() + " console data");
-			saConsoleData = new ConsoleData();
-			saConsoleData.setActive(true);
-			saConsoleData.setGameSystem(true);
-			saConsoleData.setId(getId());
-			saConsoleData.setName(getSource().getName());
-			saConsoleData.setSource(getSource());
-			model.getConsoleDataMap().put(saConsoleData.getId(), saConsoleData);
+	protected GameData parseAchievementData(final GameData gameData) {
+		gameData.setTotalAchievements(gameData.getAchievementData().size());
+		gameData.setAwardedAchievements(
+				(int) gameData.getAchievementData().stream().filter(ach -> ach.isAchieved()).count());
+
+		// Parse completion status
+		parseCompletionStatus(gameData);
+
+		// Parse achievements percentage and points
+		setGameCompletionPercent(gameData);
+
+		// Parse total achievement data
+		gameData.setTotalPoints(gameData.getAchievementData().stream().mapToInt(AchievementData::getPoints).sum());
+		gameData.setTruePoints(gameData.getAchievementData().stream().mapToInt(AchievementData::getRealPoints).sum());
+		if (gameData.getTotalPoints() != 0) {
+			gameData.setRatio((double) gameData.getTruePoints() / gameData.getTotalPoints());
 		} else {
-			saConsoleData = model.getConsoleDataMap().get(getId());
+			gameData.setRatio(1);
 		}
-		return List.of(saConsoleData);
+
+		// Parse earned achievement data
+		gameData.setEarnedPoints(gameData.getAchievementData().stream().filter(AchievementData::isAchieved)
+				.mapToInt(AchievementData::getPoints).sum());
+		gameData.setEarnedTruePoints(gameData.getAchievementData().stream().filter(AchievementData::isAchieved)
+				.mapToInt(AchievementData::getRealPoints).sum());
+		if (gameData.getEarnedPoints() != 0) {
+			gameData.setEarnedRatio((double) gameData.getEarnedTruePoints() / gameData.getEarnedPoints());
+		} else {
+			gameData.setEarnedRatio(1);
+		}
+
+		Log.info(gameData.getTitle() + " (" + gameData.getId() + ") for " + gameData.getConsoleName() + " is "
+				+ gameData.getCompletionStatus() + " with " + gameData.getAwardedAchievements() + " / "
+				+ gameData.getTotalAchievements() + " achievements and " + gameData.getTotalPoints() + " ("
+				+ gameData.getTruePoints() + ") points");
+		return gameData;
 	}
 
+	/**
+	 * Sets completion status based on number of local database and number of
+	 * achievements awarded
+	 * 
+	 * @param gameData
+	 * @return Updated game data
+	 */
 	public GameData parseCompletionStatus(final GameData gameData) {
 		if (gameData.getCompletionStatus() == null) {
 			Log.error("Game " + gameData.getTitle() + " has null completion status");
@@ -57,7 +117,23 @@ public abstract class AbstractStandaloneRequestService extends AbstractSingleIdR
 				gameData.setCompletionStatus(CompletionStatusEnum.TRIED);
 			}
 		}
-		setGameAchievementPercent(gameData);
+		setGameCompletionPercent(gameData);
 		return gameData;
+	}
+
+	/**
+	 * Gets game ids based on UUID if stored in local data file
+	 */
+	protected void readStandaloneGamesByIds() {
+		try {
+			final Map<ConsoleSourceEnum, Map<String, String>> values = mapper.readValue(
+					standaloneGamesByIdsPath.toFile(),
+					new TypeReference<Map<ConsoleSourceEnum, Map<String, String>>>() {
+					});
+			model.getStandaloneGamesByIds().clear();
+			values.forEach(model.getStandaloneGamesByIds()::put);
+		} catch (final IOException e) {
+			Log.error("Cannot read file at " + standaloneGamesByIdsPath, e);
+		}
 	}
 }

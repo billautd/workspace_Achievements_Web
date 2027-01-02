@@ -1,7 +1,6 @@
 package perso.project.ps4;
 
 import java.nio.file.Path;
-import java.util.List;
 
 import org.eclipse.microprofile.config.inject.ConfigProperty;
 
@@ -21,8 +20,8 @@ public class PS4RequestService extends AbstractPSNRequestService {
 	private Path ps4LocalDataPath;
 
 	@Override
-	protected void parseAchievements(List<GameData> gameData) {
-
+	protected void parseAchievementsFiles() {
+		// TODO
 	}
 
 	@Override

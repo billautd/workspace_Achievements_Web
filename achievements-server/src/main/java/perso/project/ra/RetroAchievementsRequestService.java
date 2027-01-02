@@ -14,17 +14,16 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import perso.project.common.AbstractRequestService;
 import perso.project.model.AchievementData;
 import perso.project.model.ConsoleData;
 import perso.project.model.GameData;
 import perso.project.model.enums.CompletionStatusEnum;
 import perso.project.model.enums.ConsoleSourceEnum;
-import perso.project.utils.AbstractRequestService;
 import perso.project.utils.SleepUtils;
 
 @ApplicationScoped
@@ -106,6 +105,11 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 		}
 	}
 
+	/**
+	 * Loops through completion progress requests to get data for games played
+	 * 
+	 * @return Game data for RA games already played
+	 */
 	public List<GameData> getUserCompletionProgress() {
 		Log.info("Getting user completion progress");
 		final List<GameData> gameData = new ArrayList<>();
@@ -130,6 +134,13 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 		return gameData;
 	}
 
+	/**
+	 * Create the loop for the RA games completion progress
+	 * 
+	 * @param currentCount : Index of where in the loop we are
+	 * @param data         : List of games updated in loop
+	 * @return Game data for RA games already played
+	 */
 	private List<GameData> requestCompletionProgressLoop(final int currentCount, final List<GameData> data) {
 		try {
 			final String resBody = parseResponse(requestData(USER_COMPLETION_PROGRESS_METHOD, "o=" + currentCount));
@@ -153,6 +164,13 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 		return data;
 	}
 
+	/**
+	 * For each game in data, get its id to get how many points have been earned
+	 * (called for user completion progress)
+	 * 
+	 * @param data : List of games already played
+	 * @return Updated list of games already played
+	 */
 	private List<GameData> requestPoints(final List<GameData> data) {
 		try {
 			final String idsToRequest = String.join(",",
@@ -177,6 +195,12 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 		return data;
 	}
 
+	/**
+	 * For each console, get the list of games
+	 * 
+	 * @param consoleId
+	 * @return List of games for console
+	 */
 	public List<GameData> getConsoleGames(final int consoleId) {
 		Log.info("Getting console games for console id " + consoleId);
 		try {
@@ -193,6 +217,7 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 					return;
 				}
 				GameData existingGameData;
+				// If game already
 				if (!consoleData.getGameDataMap().containsKey(data.getId())) {
 					existingGameData = data;
 					existingGameData.setPercent(0d);
@@ -202,6 +227,7 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 					existingGameData = consoleData.getGameDataMap().get(data.getId());
 					existingGameData.setTotalPoints(data.getTotalPoints());
 				}
+				// No true points given here, we set a 1.0 ratio
 				existingGameData.setTruePoints(existingGameData.getTotalPoints());
 			});
 			return gameData;
@@ -211,6 +237,12 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 		}
 	}
 
+	/**
+	 * Gets the full data for game id
+	 * 
+	 * @param gameId
+	 * @return Game data
+	 */
 	public GameData getFullGameData(final int gameId) {
 		final Optional<GameData> existingGameDataOpt = getRAGameById(gameId);
 		if (existingGameDataOpt.isEmpty()) {
@@ -260,7 +292,7 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 				achievement.setDisplayOrder(existingGameData.getAchievementData().indexOf(achievement));
 			});
 			// Game data
-			parseFullAchievementData(existingGameData);
+			parseAchievementData(existingGameData);
 			return existingGameData;
 		} catch (final JsonProcessingException e) {
 			Log.error("Error reading response body as AchievevementData", e);
@@ -268,9 +300,15 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 		}
 	}
 
+	/**
+	 * Based on string in RA reply, update completion status
+	 * 
+	 * @param gameData
+	 * @return Game data with updated completion statu
+	 */
 	private GameData mapCompletionStatus(final GameData gameData) {
 		if (MASTERY_COMPLETION_STRING.equals(gameData.getAwardKind())) {
-			// Check for previous mastery
+			// Check for previous mastery with updated set
 			if (gameData.getAwardedAchievements() < gameData.getTotalAchievements()) {
 				gameData.setCompletionStatus(CompletionStatusEnum.BEATEN);
 			} else {
@@ -291,20 +329,26 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 		return gameData;
 	}
 
+	/**
+	 * Updates completion status and completion percent for games
+	 * 
+	 * @param gameData
+	 * @return Game data updated with completion status and completion percentage
+	 */
 	private GameData parseUserCompletionData(final GameData gameData) {
 		mapCompletionStatus(gameData);
-		gameData.setPercent(100d * gameData.getAwardedAchievements() / gameData.getTotalAchievements());
+		setGameCompletionPercent(gameData);
 		return gameData;
 	}
 
-	private GameData parseFullAchievementData(final GameData gameData) {
+	@Override
+	protected GameData parseAchievementData(final GameData gameData) {
 		// Parse game total achievements
 		gameData.setTotalAchievements(gameData.getAchievementData().size());
 		gameData.setAwardedAchievements(
 				(int) gameData.getAchievementData().stream().filter(AchievementData::isAchieved).count());
 
-		mapCompletionStatus(gameData);
-		setGameAchievementPercent(gameData);
+		parseUserCompletionData(gameData);
 
 		// Parse total achievements points
 		gameData.setTotalPoints(gameData.getAchievementData().stream().mapToInt(AchievementData::getPoints).sum());
@@ -332,6 +376,12 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 		return gameData;
 	}
 
+	/**
+	 * Search through RA consoles to get game data.
+	 * 
+	 * @param gameId
+	 * @return Optional of game data found for given id.
+	 */
 	private Optional<GameData> getRAGameById(final int gameId) {
 		for (final ConsoleData console : model.getConsoleDataMap().values()) {
 			if (!ConsoleSourceEnum.RETRO_ACHIEVEMENTS.equals(console.getSource())) {
@@ -344,11 +394,6 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 			}
 		}
 		return Optional.empty();
-	}
-
-	@Override
-	public ObjectMapper getMapper() {
-		return mapper;
 	}
 
 	@Override

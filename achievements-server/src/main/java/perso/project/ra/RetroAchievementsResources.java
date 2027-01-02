@@ -13,10 +13,10 @@ import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
+import perso.project.common.AbstractResources;
 import perso.project.model.GameData;
 import perso.project.model.MainModel;
 import perso.project.model.enums.ConsoleSourceEnum;
-import perso.project.utils.AbstractResources;
 
 @Path("/ra")
 public class RetroAchievementsResources extends AbstractResources {

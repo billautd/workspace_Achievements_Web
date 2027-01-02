@@ -37,8 +37,8 @@ public class PS3Resources extends AbstractStandaloneResources {
 	@GET
 	@Path("/game_data")
 	@Produces(MediaType.TEXT_PLAIN)
-	public String getAllData() throws JsonProcessingException {
-		return getAllData(ps3RequestService, ps3DatabasePath);
+	public String getGameData() throws JsonProcessingException {
+		return getGameData(ps3RequestService, ps3DatabasePath);
 	}
 
 	@GET

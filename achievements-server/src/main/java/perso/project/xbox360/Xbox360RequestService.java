@@ -5,7 +5,6 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Optional;
 
 import org.apache.commons.io.FilenameUtils;
@@ -67,7 +66,7 @@ public class Xbox360RequestService extends AbstractXboxRequestService {
 	}
 
 	@Override
-	protected void parseAchievements(final List<GameData> gameData) {
+	protected void parseAchievementsFiles() {
 		readStandaloneGamesByIds();
 		// Find folder for profile info
 		File profileInfoFolder = null;
@@ -182,20 +181,13 @@ public class Xbox360RequestService extends AbstractXboxRequestService {
 				ach.setUnlockPercentage(20);
 			} else if (30 < ach.getPoints() && ach.getPoints() <= 50) {
 				ach.setUnlockPercentage(10);
+			} else if (50 < ach.getPoints() && ach.getPoints() <= 100) {
+				ach.setUnlockPercentage(5);
 			} else {
 				ach.setUnlockPercentage(1);
 			}
-			// Retro achievements formula
-			// p = points
-			// a = achievers
-			// t = total users who have played the game
-			// r = 0.6
-			// RP = p * r + ( p * ( t / a ) * ( 1 - r ) )
-			// This formula is the same but replaces t / a by 100/percentage
-			double ratio = 0.6;
-			int truePoints = (int) Math.round(
-					(ach.getPoints() * ratio) + ach.getPoints() * (100 / ach.getUnlockPercentage()) * (1 - ratio));
-			ach.setRealPoints(truePoints);
+
+			computeRealPointsForAchievement(ach);
 			ach.setDisplayName(GenericUtils.hexToAscii(title));
 			ach.setDescription(GenericUtils.hexToAscii(unlockedDescription));
 
@@ -204,44 +196,6 @@ public class Xbox360RequestService extends AbstractXboxRequestService {
 			achievementMagic = readBytes(hexStr, 8);
 		}
 
-		return gameData;
-	}
-
-	@Override
-	protected GameData parseAchievementData(final GameData gameData) {
-		gameData.setTotalAchievements(gameData.getAchievementData().size());
-		gameData.setAwardedAchievements(
-				(int) gameData.getAchievementData().stream().filter(ach -> ach.isAchieved()).count());
-
-		// Parse completion status
-		parseCompletionStatus(gameData);
-
-		// Parse achievements percentage and points
-		setGameAchievementPercent(gameData);
-
-		// Parse total achievement data
-		gameData.setTotalPoints(gameData.getAchievementData().stream().mapToInt(AchievementData::getPoints).sum());
-		gameData.setTruePoints(gameData.getAchievementData().stream().mapToInt(AchievementData::getRealPoints).sum());
-		if (gameData.getTotalPoints() != 0) {
-			gameData.setRatio((double) gameData.getTruePoints() / gameData.getTotalPoints());
-		} else {
-			gameData.setRatio(1);
-		}
-
-		// Parse earned achievement data
-		gameData.setEarnedPoints(gameData.getAchievementData().stream().filter(AchievementData::isAchieved)
-				.mapToInt(AchievementData::getPoints).sum());
-		gameData.setEarnedTruePoints(gameData.getAchievementData().stream().filter(AchievementData::isAchieved)
-				.mapToInt(AchievementData::getRealPoints).sum());
-		if (gameData.getEarnedPoints() != 0) {
-			gameData.setEarnedRatio((double) gameData.getEarnedTruePoints() / gameData.getEarnedPoints());
-		} else {
-			gameData.setEarnedRatio(1);
-		}
-
-		Log.info(gameData.getTitle() + " (" + gameData.getId() + ") for Xbox 360 is " + gameData.getCompletionStatus()
-				+ " with " + gameData.getAwardedAchievements() + " / " + gameData.getTotalAchievements()
-				+ " achievements and " + gameData.getTotalPoints() + " (" + gameData.getTruePoints() + ") points");
 		return gameData;
 	}
 
@@ -257,8 +211,7 @@ public class Xbox360RequestService extends AbstractXboxRequestService {
 		// First, re-read local files
 		getLocalData();
 
-		parseAchievements(
-				model.getConsoleDataMap().get(Model.XBOX360_CONSOLE_ID).getGameDataMap().values().stream().toList());
+		parseAchievementsFiles();
 		// Images for Xenia games are located within the game itself, so we can't get
 		// images
 		parseImages(existingGameData);

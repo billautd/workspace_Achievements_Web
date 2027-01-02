@@ -16,7 +16,6 @@ import org.eclipse.microprofile.config.inject.ConfigProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 
 import in.dragonbra.javasteam.protobufs.steamclient.SteammessagesAuthSteamclient.EAuthTokenPlatformType;
 import in.dragonbra.javasteam.steam.authentication.AuthPollResult;
@@ -31,13 +30,12 @@ import in.dragonbra.javasteam.steam.steamclient.callbacks.DisconnectedCallback;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import perso.project.common.AbstractSingleIdRequestService;
 import perso.project.model.AchievementData;
-import perso.project.model.ConsoleData;
 import perso.project.model.GameData;
 import perso.project.model.Model;
 import perso.project.model.enums.CompletionStatusEnum;
 import perso.project.model.enums.ConsoleSourceEnum;
-import perso.project.utils.AbstractSingleIdRequestService;
 
 @ApplicationScoped
 public class SteamRequestService extends AbstractSingleIdRequestService {
@@ -176,24 +174,6 @@ public class SteamRequestService extends AbstractSingleIdRequestService {
 		}, "steam-callbacks");
 		t.setDaemon(true);
 		t.start();
-	}
-
-	@Override
-	public List<ConsoleData> getConsoleIds() {
-		ConsoleData steamConsoleData;
-		if (!model.getConsoleDataMap().containsKey(Model.STEAM_CONSOLE_ID)) {
-			Log.info("Getting Steam console data");
-			steamConsoleData = new ConsoleData();
-			steamConsoleData.setActive(true);
-			steamConsoleData.setGameSystem(true);
-			steamConsoleData.setId(Model.STEAM_CONSOLE_ID);
-			steamConsoleData.setName(ConsoleSourceEnum.STEAM.getName());
-			steamConsoleData.setSource(ConsoleSourceEnum.STEAM);
-			model.getConsoleDataMap().put(steamConsoleData.getId(), steamConsoleData);
-		} else {
-			steamConsoleData = model.getConsoleDataMap().get(Model.STEAM_CONSOLE_ID);
-		}
-		return List.of(steamConsoleData);
 	}
 
 	public List<GameData> getOwnedGames() {
@@ -507,7 +487,7 @@ public class SteamRequestService extends AbstractSingleIdRequestService {
 		}
 
 		// Parse achievements percentage and points
-		setGameAchievementPercent(gameData);
+		setGameCompletionPercent(gameData);
 		gameData.getAchievementData().forEach(ach -> parseAchievementPoints(gameData, ach));
 
 		// Parse total achievement data
@@ -579,11 +559,6 @@ public class SteamRequestService extends AbstractSingleIdRequestService {
 		ach.setRealPoints(truePoints);
 
 		return ach;
-	}
-
-	@Override
-	public ObjectMapper getMapper() {
-		return mapper;
 	}
 
 	@Override

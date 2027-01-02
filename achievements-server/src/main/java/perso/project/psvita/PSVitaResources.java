@@ -37,8 +37,8 @@ public class PSVitaResources extends AbstractStandaloneResources {
 	@GET
 	@Path("/game_data")
 	@Produces(MediaType.TEXT_PLAIN)
-	public String getAllData() throws JsonProcessingException {
-		return getAllData(psVitaRequestService, psVitaDatabasePath);
+	public String getGameData() throws JsonProcessingException {
+		return getGameData(psVitaRequestService, psVitaDatabasePath);
 	}
 
 	@GET

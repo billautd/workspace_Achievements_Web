@@ -37,8 +37,8 @@ public class Xbox360Resources extends AbstractStandaloneResources {
 	@GET
 	@Path("/game_data")
 	@Produces(MediaType.TEXT_PLAIN)
-	public String getAllData() throws JsonProcessingException {
-		return getAllData(xbox360RequestService, xbox360DatabasePath);
+	public String getGameData() throws JsonProcessingException {
+		return getGameData(xbox360RequestService, xbox360DatabasePath);
 	}
 
 	@GET

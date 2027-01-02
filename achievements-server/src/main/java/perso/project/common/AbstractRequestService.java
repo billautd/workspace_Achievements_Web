@@ -1,4 +1,4 @@
-package perso.project.utils;
+package perso.project.common;
 
 import java.io.IOException;
 import java.net.URI;
@@ -16,11 +16,16 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 import io.quarkus.logging.Log;
 import jakarta.inject.Inject;
+import perso.project.model.AchievementData;
 import perso.project.model.ConsoleData;
 import perso.project.model.GameData;
 import perso.project.model.MainModel;
 import perso.project.model.enums.ConsoleSourceEnum;
+import perso.project.utils.LoggingUtils;
 
+/**
+ * Class with common methods for all request services
+ */
 public abstract class AbstractRequestService {
 	protected ObjectMapper mapper;
 	protected XmlMapper xmlMapper;
@@ -29,12 +34,29 @@ public abstract class AbstractRequestService {
 	@Inject
 	protected MainModel model;
 
+	/**
+	 * @return Console source
+	 */
 	protected abstract ConsoleSourceEnum getSource();
+
+	/**
+	 * Updates achievements total, completion percentages, points for game and
+	 * achievements and ratio
+	 * 
+	 * @param gameData
+	 * @return Updated game data
+	 */
+	protected abstract GameData parseAchievementData(final GameData gameData);
 
 	protected AbstractRequestService() {
 		setupMapper();
 	}
 
+	/**
+	 * Setup Object mapper with correct parameters
+	 * 
+	 * @return
+	 */
 	ObjectMapper setupMapper() {
 		mapper = JsonMapper.builder().addModule(new JavaTimeModule())
 				.configure(MapperFeature.ACCEPT_CASE_INSENSITIVE_ENUMS, true).build();
@@ -53,8 +75,14 @@ public abstract class AbstractRequestService {
 	/**
 	 * @return Console data for source
 	 */
-	protected abstract List<ConsoleData> getConsoleIds();
+	public abstract List<ConsoleData> getConsoleIds();
 
+	/**
+	 * Creates the HTTP request for given uri
+	 * 
+	 * @param uri
+	 * @return HttpResponse for request
+	 */
 	protected HttpResponse<String> requestHttpURI(final URI uri) {
 		Log.info("Creating request for URI : " + uri.toString());
 		final HttpRequest request = HttpRequest.newBuilder(uri).build();
@@ -66,6 +94,13 @@ public abstract class AbstractRequestService {
 		}
 	}
 
+	/**
+	 * Parses String from HttpResponse
+	 * 
+	 * @param response : HttpResponse
+	 * @return String in response
+	 * @throws IllegalStateException
+	 */
 	protected String parseResponse(final HttpResponse<String> response) throws IllegalStateException {
 		if (response == null) {
 			Log.error("Response is null");
@@ -76,7 +111,13 @@ public abstract class AbstractRequestService {
 		return body;
 	}
 
-	protected void setGameAchievementPercent(final GameData gameData) {
+	/**
+	 * Updates game percent from status and achievements awarded
+	 * 
+	 * @param gameData
+	 */
+	protected void setGameCompletionPercent(final GameData gameData) {
+		// If game with progress but no achievements, set arbitrary percentage
 		if (gameData.getTotalAchievements() == 0) {
 			switch (gameData.getCompletionStatus()) {
 			case BEATEN:
@@ -89,8 +130,24 @@ public abstract class AbstractRequestService {
 				gameData.setPercent(0d);
 				break;
 			}
-		} else {
+		}
+		// If game with achievements, set real completion percentage
+		else {
 			gameData.setPercent(Math.round(100 * gameData.getAwardedAchievements() / gameData.getTotalAchievements()));
 		}
+	}
+
+	protected void computeRealPointsForAchievement(final AchievementData ach) {
+		// Retro achievements formula
+		// p = points
+		// a = achievers
+		// t = total users who have played the game
+		// r = 0.6
+		// RP = p * r + ( p * ( t / a ) * ( 1 - r ) )
+		// This formula is the same but replaces t / a by 100/percentage
+		double ratio = 0.6;
+		int truePoints = (int) Math
+				.round((ach.getPoints() * ratio) + ach.getPoints() * (100 / ach.getUnlockPercentage()) * (1 - ratio));
+		ach.setRealPoints(truePoints);
 	}
 }

@@ -12,6 +12,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import perso.project.common.AbstractRequestService;
 import perso.project.model.ConsoleData;
 import perso.project.model.GameData;
 import perso.project.model.Model;

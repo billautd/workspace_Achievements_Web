@@ -1,9 +1,9 @@
 package perso.project.ps3;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import perso.project.common.AbstractCompareService;
 import perso.project.model.Model;
 import perso.project.model.enums.ConsoleSourceEnum;
-import perso.project.utils.AbstractCompareService;
 
 @ApplicationScoped
 public class PS3CompareService extends AbstractCompareService {
@@ -14,7 +14,7 @@ public class PS3CompareService extends AbstractCompareService {
 	}
 
 	@Override
-	protected int getId() {
+	protected int getConsoleId() {
 		return Model.PS3_CONSOLE_ID;
 	}
 }

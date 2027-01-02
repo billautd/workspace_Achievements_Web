@@ -1,4 +1,4 @@
-package perso.project.utils;
+package perso.project.common;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -12,17 +12,51 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.core.util.DefaultPrettyPrinter;
 
 import io.quarkus.logging.Log;
+import perso.project.model.ConsoleData;
 import perso.project.model.GameData;
 import perso.project.model.LocalGameData;
 import perso.project.model.enums.CompletionStatusEnum;
 
+/**
+ * Class with common methods for request services managing one console
+ */
 public abstract class AbstractSingleIdRequestService extends AbstractRequestService {
+	/**
+	 * @return Console id
+	 */
 	protected abstract int getId();
 
+	/**
+	 * @return Path to local data for beaten and mastered games.
+	 */
 	protected abstract Path getLocalDataPath();
 
-	protected abstract GameData parseAchievementData(final GameData gameData);
+	/**
+	 * Adds console to console data map
+	 */
+	@Override
+	public List<ConsoleData> getConsoleIds() {
+		ConsoleData consoleData;
+		if (!model.getConsoleDataMap().containsKey(getId())) {
+			Log.info("Getting " + getSource() + " console data");
+			consoleData = new ConsoleData();
+			consoleData.setActive(true);
+			consoleData.setGameSystem(true);
+			consoleData.setId(getId());
+			consoleData.setName(getSource().getName());
+			consoleData.setSource(getSource());
+			model.getConsoleDataMap().put(consoleData.getId(), consoleData);
+		} else {
+			consoleData = model.getConsoleDataMap().get(getId());
+		}
+		return List.of(consoleData);
+	}
 
+	/**
+	 * Reads local data path and updates database
+	 * 
+	 * @return Map with key being game id and value being LocalGameData
+	 */
 	public Map<Integer, LocalGameData> getLocalData() {
 		Log.info("Reading " + getLocalDataPath());
 		final List<LocalGameData> localData = new ArrayList<>();
@@ -54,6 +88,12 @@ public abstract class AbstractSingleIdRequestService extends AbstractRequestServ
 		}
 	}
 
+	/**
+	 * Add game to local database if it has no achievements or is standalone
+	 * 
+	 * @param gameId
+	 * @param status
+	 */
 	protected void addToLocalDatabase(final int gameId, final CompletionStatusEnum status) {
 		Log.info("Add " + getSource() + " game " + gameId + " as " + status);
 
@@ -68,6 +108,12 @@ public abstract class AbstractSingleIdRequestService extends AbstractRequestServ
 		}
 	}
 
+	/**
+	 * Remove game from local database if it has no achievements or is standalone
+	 * 
+	 * @param gameId
+	 * @param status
+	 */
 	protected void removeFromLocalDatabase(final int gameId) {
 		Log.info("Remove " + getSource() + " game " + gameId);
 
