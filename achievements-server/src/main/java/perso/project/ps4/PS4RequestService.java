@@ -35,12 +35,6 @@ public class PS4RequestService extends AbstractPSNRequestService {
 	}
 
 	@Override
-	protected GameData parseAchievementData(GameData gameData) {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
 	protected ConsoleSourceEnum getSource() {
 		return ConsoleSourceEnum.PS4;
 	}

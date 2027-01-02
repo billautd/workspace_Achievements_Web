@@ -227,8 +227,8 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 					existingGameData = consoleData.getGameDataMap().get(data.getId());
 					existingGameData.setTotalPoints(data.getTotalPoints());
 				}
-				// No true points given here, we set a 1.0 ratio
-				existingGameData.setTruePoints(existingGameData.getTotalPoints());
+				// No true points given here, we set an unknown ratio
+				existingGameData.setTruePoints(0);
 			});
 			return gameData;
 		} catch (JsonProcessingException e) {
@@ -356,7 +356,7 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 		if (gameData.getTotalPoints() != 0) {
 			gameData.setRatio((double) gameData.getTruePoints() / gameData.getTotalPoints());
 		} else {
-			gameData.setRatio(1);
+			gameData.setRatio(Double.NaN);
 		}
 
 		// Parse earned achievements points
@@ -367,7 +367,7 @@ public class RetroAchievementsRequestService extends AbstractRequestService {
 		if (gameData.getEarnedPoints() != 0) {
 			gameData.setEarnedRatio((double) gameData.getEarnedTruePoints() / gameData.getEarnedPoints());
 		} else {
-			gameData.setEarnedRatio(1);
+			gameData.setEarnedRatio(Double.NaN);
 		}
 
 		Log.info(gameData.getTitle() + " (" + gameData.getId() + ") for Steam is " + gameData.getCompletionStatus()

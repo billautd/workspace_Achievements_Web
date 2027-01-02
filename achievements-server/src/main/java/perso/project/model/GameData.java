@@ -62,10 +62,10 @@ public class GameData {
 	private int earnedTruePoints = 0;
 
 	@JsonProperty("Ratio")
-	private double ratio = 1.0d;
+	private Double ratio = Double.NaN;
 
 	@JsonProperty("EarnedRatio")
-	private double earnedRatio = 0d;
+	private Double earnedRatio = Double.NaN;
 
 	@JsonProperty("NumDistinctPlayersHardcore")
 	@JsonAlias("owners")

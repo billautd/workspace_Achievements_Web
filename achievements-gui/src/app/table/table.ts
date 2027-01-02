@@ -265,6 +265,13 @@ export class Table {
     return Number(data.Percent).toLocaleString(undefined, { style: 'percent', minimumFractionDigits: 0 });
   }
 
+  ratioText(data: GameData) {
+    if (isNaN(data.Ratio)) {
+      return "-";
+    }
+    return data.Ratio.toPrecision(3);
+  }
+
   selectGameData(data: GameData): void {
     this.selectTableEntry.emit(data);
   }

@@ -5,10 +5,14 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Optional;
 
 import org.apache.commons.io.FilenameUtils;
 import org.eclipse.microprofile.config.inject.ConfigProperty;
+import org.jsoup.nodes.Document;
+import org.jsoup.nodes.Element;
+import org.jsoup.select.Elements;
 
 import io.quarkus.logging.Log;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -17,11 +21,11 @@ import perso.project.model.AchievementData;
 import perso.project.model.GameData;
 import perso.project.model.Model;
 import perso.project.model.enums.ConsoleSourceEnum;
-import perso.project.standalone.AbstractXboxRequestService;
+import perso.project.standalone.AbstractHTMLStandaloneRequestService;
 import perso.project.utils.GenericUtils;
 
 @ApplicationScoped
-public class Xbox360RequestService extends AbstractXboxRequestService {
+public class Xbox360RequestService extends AbstractHTMLStandaloneRequestService {
 	static final String PROFILE_INFO_ID = "00010000";
 	static final String EXTENSION = "gpd";
 	static final String XDBF_MAGIC = "58444246";
@@ -63,6 +67,90 @@ public class Xbox360RequestService extends AbstractXboxRequestService {
 	@Override
 	protected Path getLocalDataPath() {
 		return xbox360LocalDataPath;
+	}
+
+	@Override
+	protected void parseDocument(final File htmlFile, final List<GameData> gameData, Document document) {
+		final Element gameList = document.select("section.section").selectFirst("ul.list");
+		final Elements gameLis = gameList.select("li");
+
+		for (final Element gameLi : gameLis) {
+			final GameData data = new GameData();
+			data.setConsoleId(getId());
+			data.setConsoleName(getSource().getName());
+			parseGameDataFromLI(data, gameLi);
+			// Add region to JP games
+			if (htmlFile.getName().startsWith("JP")) {
+				data.setTitle(data.getTitle() + " (JP)");
+			}
+			// Ignore duplicates for Xbox, no way to differentiate
+			if (gameData.stream()
+					.anyMatch(existing -> existing.getTitle().toLowerCase().equals(data.getTitle().toLowerCase()))) {
+				Log.warn("Game " + data.getTitle() + " (" + data.getId() + ") is duplicate for " + getSource().getName()
+						+ ". Ignoring.");
+				continue;
+			}
+			gameData.add(data);
+			model.getConsoleDataMap().get(getId()).getGameDataMap().put(data.getId(), data);
+		}
+	}
+
+	private GameData parseGameDataFromLI(final GameData data, final Element gameTr) {
+		// Title
+		final Element gameText = gameTr.selectFirst("h4.h-5");
+		data.setTitle(gameText.text());
+
+		// Id
+		data.setId(id++);
+
+		// Trophies total
+		final Element trophyCount = gameTr.selectFirst("div.achievements");
+		final String[] splitStr = trophyCount.text().split(" / ");
+		final int total = Integer.parseInt(splitStr[0]);
+		data.setTotalAchievements(total);
+
+		// Points
+		final int points = Integer.parseInt(splitStr[1]);
+		data.setTotalPoints(points);
+		// Fake ratio because unknown
+		computeRatioFromTrophies(data);
+
+		Log.debug("Getting " + getSource() + " game " + data.getTitle() + " (" + data.getId() + ") with "
+				+ data.getTotalAchievements() + " trophies");
+		return data;
+	}
+
+	/**
+	 * Computes achievement points and unlock percentage based on trophies number
+	 * and total points
+	 * 
+	 * @param ach
+	 * @param rarity
+	 */
+	protected void computePointsFromAchievementData(final GameData gameData, final AchievementData ach) {
+		// Set points
+		ach.setPoints(gameData.getTotalPoints() / gameData.getTotalAchievements());
+		setUnlockPercentage(ach);
+
+		computeRealPointsForAchievement(ach);
+	}
+
+	/**
+	 * Compute game ratio based on trophies number and points number
+	 * 
+	 * @param gameData
+	 */
+	private void computeRatioFromTrophies(final GameData gameData) {
+		int achId = 1;
+		for (int i = 0; i < gameData.getTotalAchievements(); i++) {
+			final AchievementData dummyAch = new AchievementData();
+			dummyAch.setId(achId++);
+			computePointsFromAchievementData(gameData, dummyAch);
+			gameData.getAchievementData().add(dummyAch);
+		}
+
+		gameData.setTruePoints(gameData.getAchievementData().stream().mapToInt(AchievementData::getRealPoints).sum());
+		gameData.setRatio((double) gameData.getTruePoints() / gameData.getTotalPoints());
 	}
 
 	@Override
@@ -175,17 +263,7 @@ public class Xbox360RequestService extends AbstractXboxRequestService {
 			ach.setDisplayOrder(ach.getId());
 			ach.setAchieved((flags & UNLOCKED_FLAG) == UNLOCKED_FLAG);
 			ach.setPoints(points);
-			if (ach.getPoints() <= 10) {
-				ach.setUnlockPercentage(50);
-			} else if (10 < ach.getPoints() && ach.getPoints() <= 30) {
-				ach.setUnlockPercentage(20);
-			} else if (30 < ach.getPoints() && ach.getPoints() <= 50) {
-				ach.setUnlockPercentage(10);
-			} else if (50 < ach.getPoints() && ach.getPoints() <= 100) {
-				ach.setUnlockPercentage(5);
-			} else {
-				ach.setUnlockPercentage(1);
-			}
+			setUnlockPercentage(ach);
 
 			computeRealPointsForAchievement(ach);
 			ach.setDisplayName(GenericUtils.hexToAscii(title));
@@ -244,5 +322,27 @@ public class Xbox360RequestService extends AbstractXboxRequestService {
 			byteRead = readBytes(string, 4);
 		}
 		return totalRead;
+	}
+
+	/**
+	 * Sets unlock percentage based on points number
+	 * 
+	 * @param ach
+	 * @return Updated achievement data
+	 */
+	private AchievementData setUnlockPercentage(final AchievementData ach) {
+		if (ach.getPoints() <= 10) {
+			ach.setUnlockPercentage(50);
+		} else if (10 < ach.getPoints() && ach.getPoints() <= 30) {
+			ach.setUnlockPercentage(20);
+		} else if (30 < ach.getPoints() && ach.getPoints() <= 50) {
+			ach.setUnlockPercentage(10);
+		} else if (50 < ach.getPoints() && ach.getPoints() <= 100) {
+			ach.setUnlockPercentage(5);
+		} else {
+			ach.setUnlockPercentage(1);
+		}
+
+		return ach;
 	}
 }

@@ -74,7 +74,7 @@ public abstract class AbstractStandaloneRequestService extends AbstractSingleIdR
 		if (gameData.getTotalPoints() != 0) {
 			gameData.setRatio((double) gameData.getTruePoints() / gameData.getTotalPoints());
 		} else {
-			gameData.setRatio(1);
+			gameData.setRatio(Double.NaN);
 		}
 
 		// Parse earned achievement data
@@ -85,7 +85,7 @@ public abstract class AbstractStandaloneRequestService extends AbstractSingleIdR
 		if (gameData.getEarnedPoints() != 0) {
 			gameData.setEarnedRatio((double) gameData.getEarnedTruePoints() / gameData.getEarnedPoints());
 		} else {
-			gameData.setEarnedRatio(1);
+			gameData.setEarnedRatio(0);
 		}
 
 		Log.info(gameData.getTitle() + " (" + gameData.getId() + ") for " + gameData.getConsoleName() + " is "

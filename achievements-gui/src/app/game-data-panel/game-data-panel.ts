@@ -369,6 +369,20 @@ export class GameDataPanel {
     return UtilsService.completionStatusText(status);
   }
 
+  ratioText(data: GameData) {
+    if (isNaN(data.Ratio)) {
+      return " -";
+    }
+    return data.Ratio.toPrecision(3);
+  }
+
+  earnedRatioText(data: GameData) {
+    if (isNaN(data.EarnedRatio)) {
+      return " -";
+    }
+    return data.EarnedRatio.toPrecision(3);
+  }
+
   openDialog(): MatDialogRef<SearchGameData> {
     const config: MatDialogConfig = new MatDialogConfig();
     config.disableClose = false;

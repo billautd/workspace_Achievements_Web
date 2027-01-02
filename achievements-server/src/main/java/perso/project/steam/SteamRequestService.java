@@ -496,7 +496,7 @@ public class SteamRequestService extends AbstractSingleIdRequestService {
 		if (gameData.getTotalPoints() != 0) {
 			gameData.setRatio((double) gameData.getTruePoints() / gameData.getTotalPoints());
 		} else {
-			gameData.setRatio(1);
+			gameData.setRatio(Double.NaN);
 		}
 
 		// Parse earned achievement data
@@ -507,7 +507,7 @@ public class SteamRequestService extends AbstractSingleIdRequestService {
 		if (gameData.getEarnedPoints() != 0) {
 			gameData.setEarnedRatio((double) gameData.getEarnedTruePoints() / gameData.getEarnedPoints());
 		} else {
-			gameData.setEarnedRatio(1);
+			gameData.setEarnedRatio(Double.NaN);
 		}
 
 		Log.info(gameData.getTitle() + " (" + gameData.getId() + ") for Steam is " + gameData.getCompletionStatus()
